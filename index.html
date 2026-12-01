@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kushal Gowda — Photography &amp; Tech</title>
+<meta name="description" content="Kushal Gowda — travel, street and nature photography, and product photography for tech brands.">
+<link rel="preload" href="fonts/Cardo-Regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/Inter-Regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="grain"></div>
+<div id="cursor"><div id="cursor-dot"></div><div id="cursor-ring"></div></div>
+
+<div id="preloader">
+  <div id="pre-name">KUSHAL GOWDA</div>
+  <div id="pre-count">0</div>
+</div>
+
+<header id="site-header">
+  <a href="#top" class="logo">KG<span>.</span></a>
+  <nav>
+    <a href="#work" data-hover>Photography</a>
+    <a href="#tech" data-hover>Tech</a>
+    <a href="#about" data-hover>About</a>
+    <a href="#contact" data-hover>Contact</a>
+  </nav>
+  <a class="ig-pill" href="https://instagram.com/withkushal" target="_blank" rel="noopener" data-hover>@withkushal</a>
+</header>
+<div id="progress"><div id="progress-bar"></div></div>
+
+<main id="top">
+
+  <section id="hero">
+    <div class="hero-media">
+      <img src="images/photo-04.webp" alt="" id="hero-img">
+      <div class="hero-scrim"></div>
+    </div>
+    <div class="hero-content">
+      <p class="eyebrow reveal-line"><span>Photographer — India</span></p>
+      <h1 class="hero-name">
+        <span class="line"><span class="mask">Kushal</span></span>
+        <span class="line"><span class="mask">Gowda</span></span>
+      </h1>
+      <p class="hero-sub reveal-line"><span>Travel, street &amp; nature photography — and product photography for tech brands.</span></p>
+    </div>
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>TRAVEL&nbsp;&nbsp;—&nbsp;&nbsp;STREET&nbsp;&nbsp;—&nbsp;&nbsp;NATURE&nbsp;&nbsp;—&nbsp;&nbsp;PRODUCT&nbsp;&nbsp;—&nbsp;&nbsp;TECH&nbsp;&nbsp;—&nbsp;&nbsp;</span>
+        <span>TRAVEL&nbsp;&nbsp;—&nbsp;&nbsp;STREET&nbsp;&nbsp;—&nbsp;&nbsp;NATURE&nbsp;&nbsp;—&nbsp;&nbsp;PRODUCT&nbsp;&nbsp;—&nbsp;&nbsp;TECH&nbsp;&nbsp;—&nbsp;&nbsp;</span>
+      </div>
+    </div>
+    <div class="scroll-cue"><span>Scroll</span><i></i></div>
+  </section>
+
+  <section id="work" class="gallery-section">
+    <div class="section-head">
+      <p class="eyebrow reveal-up">01 — Photography</p>
+      <h2 class="reveal-up">Where the light<br>happened to go.</h2>
+    </div>
+    <div class="grid" id="work-grid" data-list="work"></div>
+  </section>
+
+  <section id="tech" class="gallery-section alt">
+    <div class="section-head">
+      <p class="eyebrow reveal-up">02 — Tech</p>
+      <h2 class="reveal-up">Product photography,<br>for phones that ship.</h2>
+    </div>
+    <div class="grid" id="tech-grid" data-list="tech"></div>
+  </section>
+
+  <section id="about">
+    <div class="about-wrap">
+      <div class="about-media reveal-up">
+        <img src="images/profile.webp" alt="Kushal Gowda" loading="lazy">
+      </div>
+      <div class="about-copy">
+        <p class="eyebrow reveal-up">03 — About</p>
+        <p class="about-text reveal-up">I pick up a camera for two reasons: to catch something ordinary turning beautiful without warning, and to make a phone look like it's worth holding. Both come down to the same thing — watching the light before I touch anything.</p>
+        <a href="https://instagram.com/withkushal" target="_blank" rel="noopener" class="about-ig reveal-up" data-hover>Instagram — @withkushal</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <p class="eyebrow reveal-up">04 — Contact</p>
+    <h2 class="contact-head reveal-up">Let's make<br>something.</h2>
+    <button id="copy-email" class="email-btn reveal-up" data-hover>
+      <span id="email-text">withkushalgowda@gmail.com</span>
+      <span class="copy-tag">Copy</span>
+    </button>
+    <a href="https://instagram.com/withkushal" target="_blank" rel="noopener" class="ig-link reveal-up" data-hover>@withkushal on Instagram →</a>
+  </section>
+
+  <footer>
+    <span>Kushal Gowda</span>
+    <span id="year"></span>
+  </footer>
+
+</main>
+
+<div id="viewer" hidden>
+  <button id="v-close" aria-label="Close">Close</button>
+  <button id="v-prev" aria-label="Previous">‹</button>
+  <button id="v-next" aria-label="Next">›</button>
+  <div id="v-stage">
+    <img id="v-img" alt="">
+  </div>
+  <div id="v-info">
+    <span id="v-title"></span>
+    <span id="v-count"></span>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="js/main.js"></script>
+</body>
+</html>
