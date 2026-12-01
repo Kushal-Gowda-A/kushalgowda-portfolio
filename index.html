@@ -47,11 +47,16 @@
         <a href="#work" class="hero-cta reveal-up" data-hover>See the work <b>↓</b></a>
       </div>
       <div class="hero-photo reveal-up">
-        <svg class="hp-orbit" viewBox="0 0 220 220" aria-hidden="true">
-          <circle cx="110" cy="110" r="104"></circle>
-          <circle class="hp-dot" cx="110" cy="6" r="3"></circle>
-        </svg>
-        <img src="images/photo-16.webp" alt="Window seat, looking out over the clouds">
+        <div class="hp-parallax" id="heroPhoto">
+          <div class="hp-blob"></div>
+          <svg class="hp-orbit" viewBox="0 0 220 220" aria-hidden="true">
+            <circle cx="110" cy="110" r="104"></circle>
+          </svg>
+          <span class="hp-dot a"></span>
+          <span class="hp-dot b"></span>
+          <span class="hp-dot c"></span>
+          <img src="images/cutout.webp" alt="Kushal Gowda A" id="cutoutImg">
+        </div>
       </div>
     </div>
     <div class="filmstrip" aria-hidden="true" id="filmstrip"></div>
@@ -73,7 +78,7 @@
     <div class="grid" id="tech-grid" data-list="tech"></div>
   </section>
 
-  <section id="about">
+  <section id="about" class="cream-section">
     <div class="about-wrap">
       <div class="about-media reveal-up">
         <img src="images/profile.webp" alt="Kushal Gowda A" loading="lazy">
@@ -86,7 +91,7 @@
     </div>
   </section>
 
-  <section id="contact">
+  <section id="contact" class="cream-section">
     <p class="eyebrow reveal-up">04 — Contact</p>
     <h2 class="contact-head reveal-up">LET'S MAKE<br>SOMETHING.</h2>
     <div class="contact-row reveal-up">
@@ -95,7 +100,7 @@
     </div>
   </section>
 
-  <footer>
+  <footer class="cream-section">
     <span>Kushal Gowda A</span>
     <span id="year"></span>
   </footer>

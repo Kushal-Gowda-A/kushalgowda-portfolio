@@ -96,6 +96,25 @@ document.addEventListener("mouseover", (e) => {
 document.addEventListener("mouseleave", () => cursor.classList.add("hide"));
 document.addEventListener("mouseenter", () => { if (moved) cursor.classList.remove("hide"); });
 
+/* ---------------- hero photo: subtle parallax on mouse ---------------- */
+(function () {
+  const hero = $("#hero");
+  const photo = $("#heroPhoto");
+  if (!hero || !photo || reduceMotion || !window.matchMedia("(hover:hover)").matches) return;
+  let tx = 0, ty = 0, cx = 0, cy = 0;
+  hero.addEventListener("mousemove", (e) => {
+    const r = hero.getBoundingClientRect();
+    tx = ((e.clientX - r.left) / r.width - 0.5) * 18;
+    ty = ((e.clientY - r.top) / r.height - 0.5) * 14;
+  });
+  hero.addEventListener("mouseleave", () => { tx = 0; ty = 0; });
+  (function loop() {
+    cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08;
+    photo.style.transform = `translate(${cx.toFixed(2)}px, ${cy.toFixed(2)}px)`;
+    requestAnimationFrame(loop);
+  })();
+})();
+
 /* ---------------- film-strip ticker ---------------- */
 const filmstrip = $("#filmstrip");
 if (filmstrip) {

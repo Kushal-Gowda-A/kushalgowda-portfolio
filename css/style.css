@@ -29,6 +29,8 @@
   --cream-dim: rgba(24,20,15,.6);
   --cream-faint: rgba(24,20,15,.34);
   --cream-line: rgba(24,20,15,.16);
+  --amber: #d79b3f;
+  --clay: #a9693f;
   --display: 'Space Grotesk', 'Inter', sans-serif;
   --mono: 'Space Mono', 'Inter', monospace;
   --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -183,25 +185,41 @@ button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; 
 .hero-cta:hover b{ transform:translateY(3px); }
 
 .hero-photo{
-  position:relative; flex:0 0 auto; width:clamp(200px,24vw,320px);
-  transform:rotate(-2.2deg);
-  opacity:0; transition:opacity .9s var(--ease), transform .9s var(--ease);
+  position:relative; flex:0 0 auto; width:clamp(240px,30vw,400px);
+  opacity:0; transform:translateY(26px); transition:opacity 1s var(--ease), transform 1s var(--ease);
 }
-.hero-photo.in{ opacity:1; }
-.hero-photo img{
-  width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:6px;
-  box-shadow:0 30px 60px -20px rgba(24,20,15,.35), 0 2px 0 rgba(24,20,15,.05);
+.hero-photo.in{ opacity:1; transform:translateY(0); }
+.hp-parallax{ position:relative; width:100%; height:100%; }
+#cutoutImg{
+  position:relative; z-index:2; width:100%; height:auto; display:block;
+  filter:drop-shadow(0 34px 40px rgba(24,20,15,.3));
+  animation:float-y 6s ease-in-out infinite;
+}
+.hp-blob{
+  position:absolute; z-index:0; left:50%; top:40%; width:125%; aspect-ratio:1;
+  transform:translate(-50%,-50%);
+  background:radial-gradient(circle at 42% 38%, var(--amber) 0%, var(--clay) 45%, transparent 72%);
+  filter:blur(42px); opacity:.5;
+  animation:blob-pulse 9s ease-in-out infinite;
 }
 .hp-orbit{
-  position:absolute; inset:-14%; width:128%; height:128%; z-index:-1;
-  fill:none; stroke:var(--accent); stroke-width:.6; stroke-dasharray:1 7;
+  position:absolute; inset:-10%; width:120%; height:120%; z-index:1;
+  fill:none; stroke:var(--accent); stroke-width:.6; stroke-dasharray:1 7; opacity:.55;
   animation:spin-slow 50s linear infinite;
 }
-.hp-dot{ fill:var(--accent); stroke:none; }
+.hp-dot{ position:absolute; border-radius:50%; z-index:3; }
+.hp-dot.a{ width:10px; height:10px; background:var(--accent); top:6%; right:4%; }
+.hp-dot.b{ width:7px; height:7px; background:var(--amber); bottom:14%; left:-2%; }
+.hp-dot.c{ width:5px; height:5px; background:var(--clay); top:44%; right:-5%; }
+@keyframes float-y{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-10px); } }
+@keyframes blob-pulse{ 0%,100%{ transform:translate(-50%,-50%) scale(1); } 50%{ transform:translate(-50%,-50%) scale(1.07); } }
 @keyframes spin-slow{ to{ transform:rotate(360deg); } }
+@media (prefers-reduced-motion: reduce){
+  #cutoutImg, .hp-blob{ animation:none; }
+}
 @media (max-width:860px){
   .hero-inner{ flex-direction:column-reverse; text-align:left; padding-top:30px; }
-  .hero-photo{ width:160px; align-self:flex-start; margin-left:4px; }
+  .hero-photo{ width:220px; align-self:flex-start; margin-left:4px; }
 }
 
 .filmstrip{
@@ -318,6 +336,18 @@ footer{
   display:flex; justify-content:space-between; padding:30px clamp(20px,5vw,56px) 40px;
   font-family:var(--mono); font-size:12px; letter-spacing:.03em; color:var(--text-faint); border-top:1px solid var(--line-soft);
 }
+
+/* ---------------- cream sections: the palette carried past the hero ---------------- */
+.cream-section{ background:var(--cream); color:var(--cream-ink); }
+.cream-section .eyebrow{ color:var(--cream-dim); }
+.cream-section .about-text{ color:var(--cream-ink); }
+.cream-section .about-media img{ filter:grayscale(.1) contrast(1.02); }
+.cream-section .contact-head{ color:var(--cream-ink); }
+.cream-section .pill{ border-color:var(--cream-line); color:var(--cream-ink); }
+.cream-section .pill:hover{ border-color:var(--accent); background:rgba(232,67,44,.08); }
+.cream-section .pill.solid{ color:#fff; }
+.cream-section .pill.solid:hover{ background:var(--cream-ink); border-color:var(--cream-ink); color:var(--cream); }
+footer.cream-section{ color:var(--cream-dim); border-top-color:var(--cream-line); }
 
 /* ---------------- lightbox viewer ---------------- */
 #viewer{
