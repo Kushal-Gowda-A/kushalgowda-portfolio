@@ -32,17 +32,11 @@ const big = (p) => `images/${p.file}.webp`;
 const small = (p) => `images/${p.file}-s.webp`;
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ---------------- preloader ---------------- */
+/* ---------------- preloader: aperture iris opening on your photo ---------------- */
 const preloader = $("#preloader");
-const preCount = $("#pre-count");
-let pct = 0, loadDone = false;
-const preTimer = setInterval(() => {
-  pct += 10 + Math.random() * 14;
-  if (pct >= 100) { pct = 100; clearInterval(preTimer); }
-  preCount.textContent = Math.floor(pct);
-  if (pct >= 100 && loadDone) finishLoad();
-}, 90);
-let finished = false;
+let loadDone = false, finished = false;
+document.body.style.overflow = "hidden";
+requestAnimationFrame(() => requestAnimationFrame(() => preloader.classList.add("open")));
 function finishLoad() {
   if (finished) return;
   finished = true;
@@ -50,10 +44,9 @@ function finishLoad() {
   document.body.style.overflow = "";
   runHeroReveal();
 }
-document.body.style.overflow = "hidden";
-window.addEventListener("load", () => { loadDone = true; if (pct >= 100) finishLoad(); });
-setTimeout(() => { loadDone = true; if (pct >= 100) finishLoad(); }, 1400); // safety: never block past this
-setTimeout(finishLoad, 2600); // hard cap
+window.addEventListener("load", () => { loadDone = true; });
+setTimeout(() => { if (loadDone) finishLoad(); else window.addEventListener("load", finishLoad, { once: true }); }, 1900);
+setTimeout(finishLoad, 3200); // hard cap, never block past this
 
 function runHeroReveal() {
   $$(".hero-name, .reveal-line").forEach((el, i) => {
@@ -61,28 +54,25 @@ function runHeroReveal() {
   });
 }
 
-/* ---------------- custom cursor ---------------- */
+/* ---------------- custom cursor: viewfinder reticle ---------------- */
 const cursor = $("#cursor");
-const cDot = $("#cursor-dot");
-const cRing = $("#cursor-ring");
-let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my;
-cDot.style.transform = `translate(${mx}px,${my}px) translate(-50%,-50%)`;
-cursor.classList.add("hide");
+const reticle = $("#reticle");
+let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my, moved = false;
 window.addEventListener("mousemove", (e) => {
-  cursor.classList.remove("hide");
+  if (!moved) { moved = true; cursor.classList.remove("hide"); }
   mx = e.clientX; my = e.clientY;
-  cDot.style.transform = `translate(${mx}px,${my}px) translate(-50%,-50%)`;
 });
 (function loop() {
-  rx += (mx - rx) * 0.16; ry += (my - ry) * 0.16;
-  cRing.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%)`;
+  rx += (mx - rx) * 0.22; ry += (my - ry) * 0.22;
+  reticle.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%)`;
   requestAnimationFrame(loop);
 })();
+cursor.classList.add("hide");
 document.addEventListener("mouseover", (e) => {
   cursor.classList.toggle("hover", !!e.target.closest("[data-hover], .tile, button, a"));
 });
 document.addEventListener("mouseleave", () => cursor.classList.add("hide"));
-document.addEventListener("mouseenter", () => cursor.classList.remove("hide"));
+document.addEventListener("mouseenter", () => { if (moved) cursor.classList.remove("hide"); });
 
 /* ---------------- header scroll progress ---------------- */
 const progressBar = $("#progress-bar");
@@ -119,6 +109,7 @@ function buildGrid(gridEl, list) {
     cap.innerHTML = `<span>${p.title}</span>${p.brand ? `<span class="brand">${p.brand}</span>` : ""}`;
     t.append(img, cap);
     t.addEventListener("click", () => openViewer(list, list.indexOf(p)));
+    io.observe(t);
     return { el: t, img, ratio: p.w / p.h };
   });
 

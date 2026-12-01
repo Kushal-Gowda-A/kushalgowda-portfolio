@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kushal Gowda — Photography &amp; Tech</title>
-<meta name="description" content="Kushal Gowda — travel, street and nature photography, and product photography for tech brands.">
+<title>Kushal Gowda A — Photography &amp; Tech</title>
+<meta name="description" content="Kushal Gowda A — travel, street and nature photography, and product photography for tech brands.">
 <link rel="preload" href="fonts/Cardo-Regular.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/Inter-Regular.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="css/style.css">
@@ -12,11 +12,21 @@
 <body>
 
 <div id="grain"></div>
-<div id="cursor"><div id="cursor-dot"></div><div id="cursor-ring"></div></div>
+<div id="cursor">
+  <div id="reticle">
+    <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+    <span id="cursor-dot"></span>
+  </div>
+</div>
 
 <div id="preloader">
-  <div id="pre-name">KUSHAL GOWDA</div>
-  <div id="pre-count">0</div>
+  <div id="iris">
+    <img src="images/profile-s.webp" id="iris-photo" alt="">
+    <svg id="iris-ticks" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="48" />
+    </svg>
+  </div>
+  <p id="pre-name">KUSHAL GOWDA A</p>
 </div>
 
 <header id="site-header">
@@ -41,8 +51,8 @@
     <div class="hero-content">
       <p class="eyebrow reveal-line"><span>Photographer — India</span></p>
       <h1 class="hero-name">
-        <span class="line"><span class="mask">Kushal</span></span>
-        <span class="line"><span class="mask">Gowda</span></span>
+        <span class="line"><span class="focus">Kushal</span></span>
+        <span class="line"><span class="focus">Gowda <em>A</em></span></span>
       </h1>
       <p class="hero-sub reveal-line"><span>Travel, street &amp; nature photography — and product photography for tech brands.</span></p>
     </div>
@@ -74,7 +84,7 @@
   <section id="about">
     <div class="about-wrap">
       <div class="about-media reveal-up">
-        <img src="images/profile.webp" alt="Kushal Gowda" loading="lazy">
+        <img src="images/profile.webp" alt="Kushal Gowda A" loading="lazy">
       </div>
       <div class="about-copy">
         <p class="eyebrow reveal-up">03 — About</p>
@@ -95,7 +105,7 @@
   </section>
 
   <footer>
-    <span>Kushal Gowda</span>
+    <span>Kushal Gowda A</span>
     <span id="year"></span>
   </footer>
 
