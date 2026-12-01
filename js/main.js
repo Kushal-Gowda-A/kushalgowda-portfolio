@@ -32,37 +32,37 @@ const big = (p) => `images/${p.file}.webp`;
 const small = (p) => `images/${p.file}-s.webp`;
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ---------------- preloader: the camera hunts focus, locks, fires ---------------- */
+/* ---------------- preloader: the device boots up ---------------- */
 const preloader = $("#preloader");
 const flash = $("#flash");
-const preName = $("#pre-name");
-"KUSHAL GOWDA A".split("").forEach((ch) => {
-  const s = document.createElement("span");
-  s.textContent = ch === " " ? "  " : ch;
-  preName.appendChild(s);
-});
-const nameSpans = $$("span", preName);
+const bootLog = $("#boot-log");
+const bootFill = $("#boot-fill");
+const BOOT_LINES = [
+  "KUSHAL_GOWDA_A.SYS",
+  "DISPLAY......... OK",
+  "LENS ARRAY....... OK",
+  "PORTFOLIO........ OK",
+];
+const totalChars = BOOT_LINES.reduce((n, l) => n + l.length, 0);
+let charsDone = 0, bootOut = "";
 
-const AP = ["ƒ/1.4", "ƒ/2", "ƒ/2.8", "ƒ/4", "ƒ/5.6", "ƒ/8", "ƒ/11"];
-const SS = ["1/30", "1/60", "1/125", "1/250", "1/500", "1/1000", "1/2000"];
-const ISOV = ["ISO 100", "ISO 200", "ISO 400", "ISO 800", "ISO 1600"];
-const mAp = $("#m-ap"), mSs = $("#m-ss"), mIso = $("#m-iso");
-let meterTimers = [];
-if (!reduceMotion) {
-  meterTimers.push(setInterval(() => { mAp.textContent = AP[Math.floor(Math.random() * AP.length)]; }, 70));
-  meterTimers.push(setInterval(() => { mSs.textContent = SS[Math.floor(Math.random() * SS.length)]; }, 55));
-  meterTimers.push(setInterval(() => { mIso.textContent = ISOV[Math.floor(Math.random() * ISOV.length)]; }, 90));
+function colorizeOK(s) { return s.replace(/OK$/, '<span class="ok">OK</span>'); }
+function typeBoot(li, ci) {
+  if (li >= BOOT_LINES.length) { bootLog.innerHTML = bootOut + '<span class="cursor-blink"></span>'; return; }
+  const line = BOOT_LINES[li];
+  if (ci <= line.length) {
+    bootLog.innerHTML = bootOut + colorizeOK(line.slice(0, ci)) + '<span class="cursor-blink"></span>';
+    if (ci > 0) { charsDone++; bootFill.style.width = Math.min(100, (charsDone / totalChars) * 100) + "%"; }
+    setTimeout(() => typeBoot(li, ci + 1), reduceMotion ? 0 : 7 + Math.random() * 10);
+  } else {
+    bootOut += colorizeOK(line) + "\n";
+    setTimeout(() => typeBoot(li + 1, 0), reduceMotion ? 0 : 90);
+  }
 }
+typeBoot(0, 0);
 
 let loadDone = false, finished = false;
 document.body.style.overflow = "hidden";
-
-setTimeout(() => {
-  meterTimers.forEach(clearInterval);
-  mAp.textContent = "ƒ/2.8"; mSs.textContent = "1/500s"; mIso.textContent = "ISO 100";
-  preloader.classList.add("locked");
-  nameSpans.forEach((s, i) => setTimeout(() => s.classList.add("in"), 140 + i * 24));
-}, 1100);
 
 function fireShutterAndFinish() {
   if (finished) return;
@@ -74,29 +74,31 @@ function fireShutterAndFinish() {
   runHeroReveal();
 }
 window.addEventListener("load", () => { loadDone = true; });
-setTimeout(() => { if (loadDone) fireShutterAndFinish(); else window.addEventListener("load", fireShutterAndFinish, { once: true }); }, 2150);
-setTimeout(fireShutterAndFinish, 3400); // hard cap, never block past this
+setTimeout(() => { if (loadDone) fireShutterAndFinish(); else window.addEventListener("load", fireShutterAndFinish, { once: true }); }, 1500);
+setTimeout(fireShutterAndFinish, 2800); // hard cap, never block past this
 
 function runHeroReveal() {
   $$(".hero-name, .reveal-line").forEach((el, i) => {
     setTimeout(() => el.classList.add("in"), 80 * i);
   });
-  $$(".hud-af, .hud-tag").forEach((el, i) => {
-    setTimeout(() => el.classList.add("in"), 500 + 110 * i);
+  $$(".hud-tag").forEach((el, i) => {
+    setTimeout(() => el.classList.add("in"), 500 + 130 * i);
   });
 }
 
-/* ---------------- custom cursor: viewfinder reticle ---------------- */
+/* ---------------- custom cursor ---------------- */
 const cursor = $("#cursor");
-const reticle = $("#reticle");
+const cDot = $("#cursor-dot");
+const cRing = $("#cursor-ring");
 let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my, moved = false;
 window.addEventListener("mousemove", (e) => {
   if (!moved) { moved = true; cursor.classList.remove("hide"); }
   mx = e.clientX; my = e.clientY;
+  cDot.style.transform = `translate(${mx}px,${my}px) translate(-50%,-50%)`;
 });
 (function loop() {
-  rx += (mx - rx) * 0.22; ry += (my - ry) * 0.22;
-  reticle.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%)`;
+  rx += (mx - rx) * 0.18; ry += (my - ry) * 0.18;
+  cRing.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%)`;
   requestAnimationFrame(loop);
 })();
 cursor.classList.add("hide");
@@ -109,7 +111,7 @@ document.addEventListener("mouseenter", () => { if (moved) cursor.classList.remo
 /* ---------------- film-strip ticker ---------------- */
 const filmstrip = $("#filmstrip");
 if (filmstrip) {
-  const words = ["TRAVEL", "STREET", "NATURE", "PRODUCT", "TECH"];
+  const words = ["PRODUCT", "ONEPLUS", "OPPO", "TRAVEL", "STREET", "NATURE", "TECH"];
   const row = () => words.map((w) => `<span class="hole"></span><span class="word">${w}</span>`).join("") + `<span class="hole"></span>`;
   const track = document.createElement("div");
   track.className = "track";

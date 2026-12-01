@@ -4,32 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kushal Gowda A — Photography &amp; Tech</title>
-<meta name="description" content="Kushal Gowda A — travel, street and nature photography, and product photography for tech brands.">
-<link rel="preload" href="fonts/Cardo-Regular.woff" as="font" type="font/woff" crossorigin>
+<meta name="description" content="Kushal Gowda A — travel, street and nature photography, and product photography for OnePlus &amp; OPPO.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preload" href="fonts/Inter-Regular.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
 <div id="grain"></div>
-<div id="cursor">
-  <div id="reticle">
-    <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
-    <span id="cursor-dot"></span>
-  </div>
-</div>
+<div id="cursor"><span id="cursor-dot"></span><span id="cursor-ring"></span></div>
 
 <div id="preloader">
-  <div id="finder">
-    <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
-    <div id="af-dot"></div>
+  <div id="boot">
+    <pre id="boot-log"></pre>
+    <div id="boot-bar"><i id="boot-fill"></i></div>
   </div>
-  <div id="meter">
-    <span id="m-ap">ƒ/1.4</span>
-    <span id="m-ss">1/30</span>
-    <span id="m-iso">ISO 100</span>
-  </div>
-  <p id="pre-name"></p>
 </div>
 <div id="flash"></div>
 
@@ -49,30 +40,29 @@
 
   <section id="hero">
     <div class="hero-media">
-      <img src="images/photo-04.webp" alt="" id="hero-img">
+      <img src="images/photo-14.webp" alt="" id="hero-img">
       <div class="hero-scrim"></div>
-      <div class="hud-af" style="top:28%; left:63%;"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i><b></b></div>
-      <div class="hud-tag" style="top:14%; left:58%;">ƒ/2.8</div>
-      <div class="hud-tag" style="top:40%; left:73%;">1/640s</div>
-      <div class="hud-tag" style="top:66%; left:40%;">ISO 100</div>
-      <div class="hud-tag" style="top:20%; left:8%;">38,000 FT</div>
+      <div class="hud-tag" style="top:16%; left:62%;">PRODUCT SHOOT</div>
+      <div class="hud-tag" style="top:38%; left:14%;">ONEPLUS</div>
+      <div class="hud-tag" style="top:72%; left:68%;">STUDIO LIGHT</div>
+      <div class="hud-tag" style="top:58%; left:40%;">2026</div>
     </div>
     <div class="hero-content">
-      <p class="eyebrow reveal-line"><span>Photographer — India</span></p>
+      <p class="eyebrow reveal-line"><span>Photography — Product &amp; Lifestyle</span></p>
       <h1 class="hero-name">
-        <span class="line"><span class="focus">Kushal</span></span>
-        <span class="line"><span class="focus">Gowda <em>A</em></span></span>
+        <span class="line"><span class="focus">KUSHAL</span></span>
+        <span class="line"><span class="focus">GOWDA <em>A</em></span></span>
       </h1>
-      <p class="hero-sub reveal-line"><span>Travel, street &amp; nature photography — and product photography for tech brands.</span></p>
+      <p class="hero-sub reveal-line"><span>Travel, street &amp; nature photography — and product photography for OnePlus &amp; OPPO.</span></p>
+      <a href="#work" class="hero-cta reveal-up" data-hover>See the work <b>↓</b></a>
     </div>
     <div class="filmstrip" aria-hidden="true" id="filmstrip"></div>
-    <div class="scroll-cue"><span>Scroll</span><i></i></div>
   </section>
 
   <section id="work" class="gallery-section">
     <div class="section-head">
       <p class="eyebrow reveal-up">01 — Photography</p>
-      <h2 class="reveal-up">Where the light<br>happened to go.</h2>
+      <h2 class="reveal-up">WHERE THE<br>LIGHT WENT.</h2>
     </div>
     <div class="grid" id="work-grid" data-list="work"></div>
   </section>
@@ -80,7 +70,7 @@
   <section id="tech" class="gallery-section alt">
     <div class="section-head">
       <p class="eyebrow reveal-up">02 — Tech</p>
-      <h2 class="reveal-up">Product photography,<br>for phones that ship.</h2>
+      <h2 class="reveal-up">SHOT FOR<br>ONEPLUS &amp; OPPO.</h2>
     </div>
     <div class="grid" id="tech-grid" data-list="tech"></div>
   </section>
@@ -93,19 +83,18 @@
       <div class="about-copy">
         <p class="eyebrow reveal-up">03 — About</p>
         <p class="about-text reveal-up">I pick up a camera for two reasons: to catch something ordinary turning beautiful without warning, and to make a phone look like it's worth holding. Both come down to the same thing — watching the light before I touch anything.</p>
-        <a href="https://instagram.com/withkushal" target="_blank" rel="noopener" class="about-ig reveal-up" data-hover>Instagram — @withkushal</a>
+        <a href="https://instagram.com/withkushal" target="_blank" rel="noopener" class="pill reveal-up" data-hover>@withkushal ↗</a>
       </div>
     </div>
   </section>
 
   <section id="contact">
     <p class="eyebrow reveal-up">04 — Contact</p>
-    <h2 class="contact-head reveal-up">Let's make<br>something.</h2>
-    <button id="copy-email" class="email-btn reveal-up" data-hover>
-      <span id="email-text">withkushalgowda@gmail.com</span>
-      <span class="copy-tag">Copy</span>
-    </button>
-    <a href="https://instagram.com/withkushal" target="_blank" rel="noopener" class="ig-link reveal-up" data-hover>@withkushal on Instagram →</a>
+    <h2 class="contact-head reveal-up">LET'S MAKE<br>SOMETHING.</h2>
+    <div class="contact-row reveal-up">
+      <button id="copy-email" class="pill solid" data-hover>withkushalgowda@gmail.com</button>
+      <a href="https://instagram.com/withkushal" target="_blank" rel="noopener" class="pill" data-hover>Instagram ↗</a>
+    </div>
   </section>
 
   <footer>
