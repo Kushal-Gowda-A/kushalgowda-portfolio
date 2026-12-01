@@ -17,21 +17,7 @@
 <div id="cursor"><span id="cursor-dot"></span><span id="cursor-ring"></span></div>
 
 <div id="preloader">
-  <div id="boot">
-    <svg id="boot-net" viewBox="0 0 220 70" aria-hidden="true">
-      <line class="bn-line" id="bl0" x1="10" y1="40" x2="62" y2="16"></line>
-      <line class="bn-line" id="bl1" x1="62" y1="16" x2="114" y2="54"></line>
-      <line class="bn-line" id="bl2" x1="114" y1="54" x2="166" y2="16"></line>
-      <line class="bn-line" id="bl3" x1="166" y1="16" x2="210" y2="40"></line>
-      <circle class="bn-node" id="bn0" cx="10" cy="40" r="4"></circle>
-      <circle class="bn-node" id="bn1" cx="62" cy="16" r="4"></circle>
-      <circle class="bn-node" id="bn2" cx="114" cy="54" r="4"></circle>
-      <circle class="bn-node" id="bn3" cx="166" cy="16" r="4"></circle>
-      <circle class="bn-node" id="bn4" cx="210" cy="40" r="4"></circle>
-    </svg>
-    <pre id="boot-log"></pre>
-    <div id="boot-bar"><i id="boot-fill"></i></div>
-  </div>
+  <div id="kinetic"><span id="kword"></span></div>
 </div>
 <div id="flash"></div>
 
@@ -50,15 +36,23 @@
 <main id="top">
 
   <section id="hero">
-    <canvas id="net-canvas"></canvas>
-    <div class="hero-content">
-      <p class="eyebrow reveal-line"><span>Photography — Product &amp; Lifestyle</span></p>
-      <h1 class="hero-name">
-        <span class="line"><span class="focus">KUSHAL</span></span>
-        <span class="line"><span class="focus">GOWDA <em>A</em></span></span>
-      </h1>
-      <p class="hero-sub reveal-line"><span>Travel, street &amp; nature photography — and product photography for phones that ship.</span></p>
-      <a href="#work" class="hero-cta reveal-up" data-hover>See the work <b>↓</b></a>
+    <div class="hero-inner">
+      <div class="hero-text">
+        <p class="eyebrow reveal-line"><span>Photography — Product &amp; Lifestyle</span></p>
+        <h1 class="hero-name">
+          <span class="line"><span class="focus">KUSHAL</span></span>
+          <span class="line"><span class="focus">GOWDA <em>A</em></span></span>
+        </h1>
+        <p class="hero-sub reveal-line"><span>Travel, street &amp; nature photography — and product photography for phones that ship.</span></p>
+        <a href="#work" class="hero-cta reveal-up" data-hover>See the work <b>↓</b></a>
+      </div>
+      <div class="hero-photo reveal-up">
+        <svg class="hp-orbit" viewBox="0 0 220 220" aria-hidden="true">
+          <circle cx="110" cy="110" r="104"></circle>
+          <circle class="hp-dot" cx="110" cy="6" r="3"></circle>
+        </svg>
+        <img src="images/photo-16.webp" alt="Window seat, looking out over the clouds">
+      </div>
     </div>
     <div class="filmstrip" aria-hidden="true" id="filmstrip"></div>
   </section>

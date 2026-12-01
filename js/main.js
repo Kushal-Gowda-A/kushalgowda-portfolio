@@ -32,39 +32,24 @@ const big = (p) => `images/${p.file}.webp`;
 const small = (p) => `images/${p.file}-s.webp`;
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ---------------- preloader: the device boots up ---------------- */
+/* ---------------- preloader: kinetic word flash ---------------- */
 const preloader = $("#preloader");
 const flash = $("#flash");
-const bootLog = $("#boot-log");
-const bootFill = $("#boot-fill");
-const BOOT_LINES = [
-  "KUSHAL_GOWDA_A.SYS",
-  "DISPLAY......... OK",
-  "LENS ARRAY....... OK",
-  "PORTFOLIO........ OK",
-];
-const totalChars = BOOT_LINES.reduce((n, l) => n + l.length, 0);
-let charsDone = 0, bootOut = "";
-const bnNodes = $$("[id^='bn']", $("#boot-net"));
-const bnLines = $$("[id^='bl']", $("#boot-net"));
-bnNodes[0] && bnNodes[0].classList.add("live"); // first node: always on
+const kword = $("#kword");
+const KWORDS = ["SMARTPHONE", "AI", "FUTURE", "PHOTOGRAPHY"];
+const K_HOLD = 380;
 
-function colorizeOK(s) { return s.replace(/OK$/, '<span class="ok">OK</span>'); }
-function typeBoot(li, ci) {
-  if (li >= BOOT_LINES.length) { bootLog.innerHTML = bootOut + '<span class="cursor-blink"></span>'; return; }
-  const line = BOOT_LINES[li];
-  if (ci <= line.length) {
-    bootLog.innerHTML = bootOut + colorizeOK(line.slice(0, ci)) + '<span class="cursor-blink"></span>';
-    if (ci > 0) { charsDone++; bootFill.style.width = Math.min(100, (charsDone / totalChars) * 100) + "%"; }
-    setTimeout(() => typeBoot(li, ci + 1), reduceMotion ? 0 : 7 + Math.random() * 10);
-  } else {
-    bootOut += colorizeOK(line) + "\n";
-    if (bnLines[li]) bnLines[li].classList.add("live");
-    if (bnNodes[li + 1]) bnNodes[li + 1].classList.add("live");
-    setTimeout(() => typeBoot(li + 1, 0), reduceMotion ? 0 : 90);
-  }
+function playWord(i) {
+  if (i >= KWORDS.length) return;
+  kword.textContent = KWORDS[i];
+  kword.classList.toggle("accent", i % 2 === 1);
+  requestAnimationFrame(() => requestAnimationFrame(() => kword.classList.add("in")));
+  setTimeout(() => {
+    kword.classList.remove("in");
+    setTimeout(() => playWord(i + 1), reduceMotion ? 0 : 110);
+  }, reduceMotion ? 0 : K_HOLD);
 }
-typeBoot(0, 0);
+playWord(0);
 
 let loadDone = false, finished = false;
 document.body.style.overflow = "hidden";
@@ -78,12 +63,13 @@ function fireShutterAndFinish() {
   document.body.style.overflow = "";
   runHeroReveal();
 }
+const ENTRY_MS = reduceMotion ? 300 : KWORDS.length * (K_HOLD + 110) + 200;
 window.addEventListener("load", () => { loadDone = true; });
-setTimeout(() => { if (loadDone) fireShutterAndFinish(); else window.addEventListener("load", fireShutterAndFinish, { once: true }); }, 1500);
-setTimeout(fireShutterAndFinish, 2800); // hard cap, never block past this
+setTimeout(() => { if (loadDone) fireShutterAndFinish(); else window.addEventListener("load", fireShutterAndFinish, { once: true }); }, ENTRY_MS);
+setTimeout(fireShutterAndFinish, ENTRY_MS + 1300); // hard cap, never block past this
 
 function runHeroReveal() {
-  $$(".hero-name, .reveal-line").forEach((el, i) => {
+  $$(".hero-name, .reveal-line, .hero-photo").forEach((el, i) => {
     setTimeout(() => el.classList.add("in"), 80 * i);
   });
 }
@@ -109,82 +95,6 @@ document.addEventListener("mouseover", (e) => {
 });
 document.addEventListener("mouseleave", () => cursor.classList.add("hide"));
 document.addEventListener("mouseenter", () => { if (moved) cursor.classList.remove("hide"); });
-
-/* ---------------- hero: generative network, no photos, mouse-reactive ---------------- */
-(function () {
-  const canvas = $("#net-canvas");
-  const hero = $("#hero");
-  if (!canvas || !hero) return;
-  const ctx = canvas.getContext("2d");
-  let w = 0, h = 0, dpr = 1, particles = [], raf = null;
-  const mouse = { x: -9999, y: -9999 };
-  const LINK_DIST = 125, MOUSE_DIST = 170;
-
-  function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = hero.clientWidth; h = hero.clientHeight;
-    canvas.width = w * dpr; canvas.height = h * dpr;
-    canvas.style.width = w + "px"; canvas.style.height = h + "px";
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.max(24, Math.min(75, Math.round((w * h) / 17000)));
-    particles = Array.from({ length: count }, () => ({
-      x: Math.random() * w, y: Math.random() * h,
-      vx: (Math.random() - 0.5) * 0.22, vy: (Math.random() - 0.5) * 0.22,
-      r: Math.random() * 1.3 + 0.6,
-      accent: Math.random() < 0.16,
-    }));
-    draw();
-  }
-
-  function step() {
-    particles.forEach((p) => {
-      p.x += p.vx; p.y += p.vy;
-      if (p.x < 0 || p.x > w) p.vx *= -1;
-      if (p.y < 0 || p.y > h) p.vy *= -1;
-    });
-  }
-  function draw() {
-    ctx.clearRect(0, 0, w, h);
-    for (let i = 0; i < particles.length; i++) {
-      const a = particles[i];
-      for (let j = i + 1; j < particles.length; j++) {
-        const b = particles[j];
-        const d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (d < LINK_DIST) {
-          ctx.strokeStyle = `rgba(232,67,44,${(1 - d / LINK_DIST) * 0.16})`;
-          ctx.lineWidth = 1;
-          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-        }
-      }
-      const dm = Math.hypot(a.x - mouse.x, a.y - mouse.y);
-      if (dm < MOUSE_DIST) {
-        ctx.strokeStyle = `rgba(232,67,44,${(1 - dm / MOUSE_DIST) * 0.4})`;
-        ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
-      }
-    }
-    particles.forEach((p) => {
-      ctx.beginPath();
-      ctx.fillStyle = p.accent ? "rgba(232,67,44,.85)" : "rgba(244,241,234,.42)";
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fill();
-    });
-  }
-  function frame() { step(); draw(); raf = requestAnimationFrame(frame); }
-  function start() { if (!raf && !reduceMotion) raf = requestAnimationFrame(frame); }
-  function stop() { if (raf) { cancelAnimationFrame(raf); raf = null; } }
-
-  resize();
-  window.addEventListener("resize", resize);
-  hero.addEventListener("mousemove", (e) => {
-    const r = hero.getBoundingClientRect();
-    mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
-  });
-  hero.addEventListener("mouseleave", () => { mouse.x = -9999; mouse.y = -9999; });
-  new IntersectionObserver((entries) => {
-    entries.forEach((en) => (en.isIntersecting ? start() : stop()));
-  }).observe(hero);
-})();
 
 /* ---------------- film-strip ticker ---------------- */
 const filmstrip = $("#filmstrip");
