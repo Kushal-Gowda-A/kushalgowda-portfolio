@@ -32,21 +32,36 @@ const big = (p) => `images/${p.file}.webp`;
 const small = (p) => `images/${p.file}-s.webp`;
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ---------------- preloader: aperture iris opening on your photo ---------------- */
+/* ---------------- preloader: the shutter fires on your photo ---------------- */
 const preloader = $("#preloader");
+const flash = $("#flash");
+const preName = $("#pre-name");
+"KUSHAL GOWDA A".split("").forEach((ch) => {
+  const s = document.createElement("span");
+  s.textContent = ch === " " ? "  " : ch;
+  preName.appendChild(s);
+});
+const nameSpans = $$("span", preName);
+
 let loadDone = false, finished = false;
 document.body.style.overflow = "hidden";
-requestAnimationFrame(() => requestAnimationFrame(() => preloader.classList.add("open")));
-function finishLoad() {
+requestAnimationFrame(() => requestAnimationFrame(() => {
+  preloader.classList.add("open");
+  nameSpans.forEach((s, i) => setTimeout(() => s.classList.add("in"), 640 + i * 30));
+}));
+
+function fireShutterAndFinish() {
   if (finished) return;
   finished = true;
-  preloader.classList.add("done");
+  preloader.classList.add("shut");
+  flash.classList.add("pop");
+  requestAnimationFrame(() => preloader.classList.add("done"));
   document.body.style.overflow = "";
   runHeroReveal();
 }
 window.addEventListener("load", () => { loadDone = true; });
-setTimeout(() => { if (loadDone) finishLoad(); else window.addEventListener("load", finishLoad, { once: true }); }, 1900);
-setTimeout(finishLoad, 3200); // hard cap, never block past this
+setTimeout(() => { if (loadDone) fireShutterAndFinish(); else window.addEventListener("load", fireShutterAndFinish, { once: true }); }, 1950);
+setTimeout(fireShutterAndFinish, 3200); // hard cap, never block past this
 
 function runHeroReveal() {
   $$(".hero-name, .reveal-line").forEach((el, i) => {
@@ -73,6 +88,17 @@ document.addEventListener("mouseover", (e) => {
 });
 document.addEventListener("mouseleave", () => cursor.classList.add("hide"));
 document.addEventListener("mouseenter", () => { if (moved) cursor.classList.remove("hide"); });
+
+/* ---------------- film-strip ticker ---------------- */
+const filmstrip = $("#filmstrip");
+if (filmstrip) {
+  const words = ["TRAVEL", "STREET", "NATURE", "PRODUCT", "TECH"];
+  const row = () => words.map((w) => `<span class="hole"></span><span class="word">${w}</span>`).join("") + `<span class="hole"></span>`;
+  const track = document.createElement("div");
+  track.className = "track";
+  track.innerHTML = row() + row();
+  filmstrip.appendChild(track);
+}
 
 /* ---------------- header scroll progress ---------------- */
 const progressBar = $("#progress-bar");

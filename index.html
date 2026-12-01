@@ -20,14 +20,18 @@
 </div>
 
 <div id="preloader">
-  <div id="iris">
-    <img src="images/profile-s.webp" id="iris-photo" alt="">
-    <svg id="iris-ticks" viewBox="0 0 100 100" aria-hidden="true">
-      <circle cx="50" cy="50" r="48" />
-    </svg>
+  <div id="shutter">
+    <div id="iris">
+      <img src="images/profile-s.webp" id="iris-photo" alt="">
+      <svg id="iris-ticks" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="48" />
+      </svg>
+      <div id="iris-pulse"></div>
+    </div>
   </div>
-  <p id="pre-name">KUSHAL GOWDA A</p>
+  <p id="pre-name"></p>
 </div>
+<div id="flash"></div>
 
 <header id="site-header">
   <a href="#top" class="logo">KG<span>.</span></a>
@@ -56,12 +60,7 @@
       </h1>
       <p class="hero-sub reveal-line"><span>Travel, street &amp; nature photography — and product photography for tech brands.</span></p>
     </div>
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee-track">
-        <span>TRAVEL&nbsp;&nbsp;—&nbsp;&nbsp;STREET&nbsp;&nbsp;—&nbsp;&nbsp;NATURE&nbsp;&nbsp;—&nbsp;&nbsp;PRODUCT&nbsp;&nbsp;—&nbsp;&nbsp;TECH&nbsp;&nbsp;—&nbsp;&nbsp;</span>
-        <span>TRAVEL&nbsp;&nbsp;—&nbsp;&nbsp;STREET&nbsp;&nbsp;—&nbsp;&nbsp;NATURE&nbsp;&nbsp;—&nbsp;&nbsp;PRODUCT&nbsp;&nbsp;—&nbsp;&nbsp;TECH&nbsp;&nbsp;—&nbsp;&nbsp;</span>
-      </div>
-    </div>
+    <div class="filmstrip" aria-hidden="true" id="filmstrip"></div>
     <div class="scroll-cue"><span>Scroll</span><i></i></div>
   </section>
 
