@@ -32,24 +32,39 @@ const big = (p) => `images/${p.file}.webp`;
 const small = (p) => `images/${p.file}-s.webp`;
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ---------------- preloader: kinetic word flash ---------------- */
+/* ---------------- preloader: the device boots up ---------------- */
 const preloader = $("#preloader");
 const flash = $("#flash");
-const kword = $("#kword");
-const KWORDS = ["SMARTPHONE", "AI", "FUTURE", "PHOTOGRAPHY"];
-const K_HOLD = 380;
+const bootLog = $("#boot-log");
+const bootFill = $("#boot-fill");
+const BOOT_LINES = [
+  "KUSHAL_GOWDA_A.SYS",
+  "DISPLAY......... OK",
+  "LENS ARRAY....... OK",
+  "PORTFOLIO........ OK",
+];
+const totalChars = BOOT_LINES.reduce((n, l) => n + l.length, 0);
+let charsDone = 0, bootOut = "";
+const bnNodes = $$("[id^='bn']", $("#boot-net"));
+const bnLines = $$("[id^='bl']", $("#boot-net"));
+bnNodes[0] && bnNodes[0].classList.add("live"); // first node: always on
 
-function playWord(i) {
-  if (i >= KWORDS.length) return;
-  kword.textContent = KWORDS[i];
-  kword.classList.toggle("accent", i % 2 === 1);
-  requestAnimationFrame(() => requestAnimationFrame(() => kword.classList.add("in")));
-  setTimeout(() => {
-    kword.classList.remove("in");
-    setTimeout(() => playWord(i + 1), reduceMotion ? 0 : 110);
-  }, reduceMotion ? 0 : K_HOLD);
+function colorizeOK(s) { return s.replace(/OK$/, '<span class="ok">OK</span>'); }
+function typeBoot(li, ci) {
+  if (li >= BOOT_LINES.length) { bootLog.innerHTML = bootOut + '<span class="cursor-blink"></span>'; return; }
+  const line = BOOT_LINES[li];
+  if (ci <= line.length) {
+    bootLog.innerHTML = bootOut + colorizeOK(line.slice(0, ci)) + '<span class="cursor-blink"></span>';
+    if (ci > 0) { charsDone++; bootFill.style.width = Math.min(100, (charsDone / totalChars) * 100) + "%"; }
+    setTimeout(() => typeBoot(li, ci + 1), reduceMotion ? 0 : 7 + Math.random() * 10);
+  } else {
+    bootOut += colorizeOK(line) + "\n";
+    if (bnLines[li]) bnLines[li].classList.add("live");
+    if (bnNodes[li + 1]) bnNodes[li + 1].classList.add("live");
+    setTimeout(() => typeBoot(li + 1, 0), reduceMotion ? 0 : 90);
+  }
 }
-playWord(0);
+typeBoot(0, 0);
 
 let loadDone = false, finished = false;
 document.body.style.overflow = "hidden";
@@ -63,15 +78,18 @@ function fireShutterAndFinish() {
   document.body.style.overflow = "";
   runHeroReveal();
 }
-const ENTRY_MS = reduceMotion ? 300 : KWORDS.length * (K_HOLD + 110) + 200;
 window.addEventListener("load", () => { loadDone = true; });
-setTimeout(() => { if (loadDone) fireShutterAndFinish(); else window.addEventListener("load", fireShutterAndFinish, { once: true }); }, ENTRY_MS);
-setTimeout(fireShutterAndFinish, ENTRY_MS + 1300); // hard cap, never block past this
+setTimeout(() => { if (loadDone) fireShutterAndFinish(); else window.addEventListener("load", fireShutterAndFinish, { once: true }); }, 1500);
+setTimeout(fireShutterAndFinish, 2800); // hard cap, never block past this
 
 function runHeroReveal() {
-  $$(".hero-name, .reveal-line, .hero-photo").forEach((el, i) => {
+  $$(".hero-name, .reveal-line").forEach((el, i) => {
     setTimeout(() => el.classList.add("in"), 80 * i);
   });
+  $$(".hud-tag").forEach((el, i) => {
+    setTimeout(() => el.classList.add("in"), 500 + 130 * i);
+  });
+  setTimeout(() => { const n = $(".hero-net"); if (n) n.classList.add("in"); }, 450);
 }
 
 /* ---------------- custom cursor ---------------- */
@@ -95,25 +113,6 @@ document.addEventListener("mouseover", (e) => {
 });
 document.addEventListener("mouseleave", () => cursor.classList.add("hide"));
 document.addEventListener("mouseenter", () => { if (moved) cursor.classList.remove("hide"); });
-
-/* ---------------- hero photo: subtle parallax on mouse ---------------- */
-(function () {
-  const hero = $("#hero");
-  const photo = $("#heroPhoto");
-  if (!hero || !photo || reduceMotion || !window.matchMedia("(hover:hover)").matches) return;
-  let tx = 0, ty = 0, cx = 0, cy = 0;
-  hero.addEventListener("mousemove", (e) => {
-    const r = hero.getBoundingClientRect();
-    tx = ((e.clientX - r.left) / r.width - 0.5) * 18;
-    ty = ((e.clientY - r.top) / r.height - 0.5) * 14;
-  });
-  hero.addEventListener("mouseleave", () => { tx = 0; ty = 0; });
-  (function loop() {
-    cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08;
-    photo.style.transform = `translate(${cx.toFixed(2)}px, ${cy.toFixed(2)}px)`;
-    requestAnimationFrame(loop);
-  })();
-})();
 
 /* ---------------- film-strip ticker ---------------- */
 const filmstrip = $("#filmstrip");
@@ -162,20 +161,6 @@ function buildGrid(gridEl, list) {
     t.append(img, cap);
     t.addEventListener("click", () => openViewer(list, list.indexOf(p)));
     io.observe(t);
-    if (!reduceMotion && window.matchMedia("(hover:hover)").matches) {
-      t.addEventListener("mousemove", (e) => {
-        const r = t.getBoundingClientRect();
-        const px = (e.clientX - r.left) / r.width - 0.5;
-        const py = (e.clientY - r.top) / r.height - 0.5;
-        t.classList.add("tilting");
-        t.style.transform = `perspective(800px) rotateX(${(-py * 9).toFixed(2)}deg) rotateY(${(px * 11).toFixed(2)}deg) scale(1.03)`;
-        t.style.boxShadow = `${(-px * 26).toFixed(1)}px ${(16 - py * 12).toFixed(1)}px 36px rgba(0,0,0,.5)`;
-      });
-      t.addEventListener("mouseleave", () => {
-        t.classList.remove("tilting");
-        t.style.transform = ""; t.style.boxShadow = "";
-      });
-    }
     return { el: t, img, ratio: p.w / p.h };
   });
 
