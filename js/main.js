@@ -86,10 +86,6 @@ function runHeroReveal() {
   $$(".hero-name, .reveal-line").forEach((el, i) => {
     setTimeout(() => el.classList.add("in"), 80 * i);
   });
-  $$(".hud-tag").forEach((el, i) => {
-    setTimeout(() => el.classList.add("in"), 500 + 130 * i);
-  });
-  setTimeout(() => { const n = $(".hero-net"); if (n) n.classList.add("in"); }, 450);
 }
 
 /* ---------------- custom cursor ---------------- */
@@ -113,6 +109,82 @@ document.addEventListener("mouseover", (e) => {
 });
 document.addEventListener("mouseleave", () => cursor.classList.add("hide"));
 document.addEventListener("mouseenter", () => { if (moved) cursor.classList.remove("hide"); });
+
+/* ---------------- hero: generative network, no photos, mouse-reactive ---------------- */
+(function () {
+  const canvas = $("#net-canvas");
+  const hero = $("#hero");
+  if (!canvas || !hero) return;
+  const ctx = canvas.getContext("2d");
+  let w = 0, h = 0, dpr = 1, particles = [], raf = null;
+  const mouse = { x: -9999, y: -9999 };
+  const LINK_DIST = 125, MOUSE_DIST = 170;
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = hero.clientWidth; h = hero.clientHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    canvas.style.width = w + "px"; canvas.style.height = h + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.max(24, Math.min(75, Math.round((w * h) / 17000)));
+    particles = Array.from({ length: count }, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.22, vy: (Math.random() - 0.5) * 0.22,
+      r: Math.random() * 1.3 + 0.6,
+      accent: Math.random() < 0.16,
+    }));
+    draw();
+  }
+
+  function step() {
+    particles.forEach((p) => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > w) p.vx *= -1;
+      if (p.y < 0 || p.y > h) p.vy *= -1;
+    });
+  }
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    for (let i = 0; i < particles.length; i++) {
+      const a = particles[i];
+      for (let j = i + 1; j < particles.length; j++) {
+        const b = particles[j];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < LINK_DIST) {
+          ctx.strokeStyle = `rgba(232,67,44,${(1 - d / LINK_DIST) * 0.16})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+      const dm = Math.hypot(a.x - mouse.x, a.y - mouse.y);
+      if (dm < MOUSE_DIST) {
+        ctx.strokeStyle = `rgba(232,67,44,${(1 - dm / MOUSE_DIST) * 0.4})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+      }
+    }
+    particles.forEach((p) => {
+      ctx.beginPath();
+      ctx.fillStyle = p.accent ? "rgba(232,67,44,.85)" : "rgba(244,241,234,.42)";
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+  function frame() { step(); draw(); raf = requestAnimationFrame(frame); }
+  function start() { if (!raf && !reduceMotion) raf = requestAnimationFrame(frame); }
+  function stop() { if (raf) { cancelAnimationFrame(raf); raf = null; } }
+
+  resize();
+  window.addEventListener("resize", resize);
+  hero.addEventListener("mousemove", (e) => {
+    const r = hero.getBoundingClientRect();
+    mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
+  });
+  hero.addEventListener("mouseleave", () => { mouse.x = -9999; mouse.y = -9999; });
+  new IntersectionObserver((entries) => {
+    entries.forEach((en) => (en.isIntersecting ? start() : stop()));
+  }).observe(hero);
+})();
 
 /* ---------------- film-strip ticker ---------------- */
 const filmstrip = $("#filmstrip");
@@ -161,6 +233,20 @@ function buildGrid(gridEl, list) {
     t.append(img, cap);
     t.addEventListener("click", () => openViewer(list, list.indexOf(p)));
     io.observe(t);
+    if (!reduceMotion && window.matchMedia("(hover:hover)").matches) {
+      t.addEventListener("mousemove", (e) => {
+        const r = t.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        t.classList.add("tilting");
+        t.style.transform = `perspective(800px) rotateX(${(-py * 9).toFixed(2)}deg) rotateY(${(px * 11).toFixed(2)}deg) scale(1.03)`;
+        t.style.boxShadow = `${(-px * 26).toFixed(1)}px ${(16 - py * 12).toFixed(1)}px 36px rgba(0,0,0,.5)`;
+      });
+      t.addEventListener("mouseleave", () => {
+        t.classList.remove("tilting");
+        t.style.transform = ""; t.style.boxShadow = "";
+      });
+    }
     return { el: t, img, ratio: p.w / p.h };
   });
 
