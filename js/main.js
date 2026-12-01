@@ -16,13 +16,13 @@ const WORK = [
 ];
 
 const TECH = [
-  { file: "photo-10", title: "Full Circle",  brand: "OnePlus 12",      w: 1280, h: 1280 },
-  { file: "photo-08", title: "Third Wave",   brand: "OnePlus 12",      w:  864, h: 1276 },
-  { file: "photo-05", title: "Night Route",  brand: "OPPO Find X9 Pro",w: 1200, h: 1600 },
-  { file: "photo-03", title: "From Above",   brand: "OPPO Find X9 Pro",w: 1200, h: 1599 },
-  { file: "photo-14", title: "Red Line",     brand: "OnePlus",         w: 1600, h:  900 },
-  { file: "photo-13", title: "Unboxed",      brand: "OnePlus Nord",    w: 1600, h:  900 },
-  { file: "photo-12", title: "Side Pocket",  brand: "OnePlus Nord",    w: 1599, h: 1155 },
+  { file: "photo-10", title: "Full Circle",  tag: "Product Shoot", w: 1280, h: 1280 },
+  { file: "photo-08", title: "Third Wave",   tag: "Product Shoot", w:  864, h: 1276 },
+  { file: "photo-05", title: "Night Route",  tag: "Product Shoot", w: 1200, h: 1600 },
+  { file: "photo-03", title: "From Above",   tag: "Product Shoot", w: 1200, h: 1599 },
+  { file: "photo-14", title: "Red Line",     tag: "Product Shoot", w: 1600, h:  900 },
+  { file: "photo-13", title: "Unboxed",      tag: "Product Shoot", w: 1600, h:  900 },
+  { file: "photo-12", title: "Side Pocket",  tag: "Product Shoot", w: 1599, h: 1155 },
 ];
 /* ===================================================================== */
 
@@ -45,6 +45,9 @@ const BOOT_LINES = [
 ];
 const totalChars = BOOT_LINES.reduce((n, l) => n + l.length, 0);
 let charsDone = 0, bootOut = "";
+const bnNodes = $$("[id^='bn']", $("#boot-net"));
+const bnLines = $$("[id^='bl']", $("#boot-net"));
+bnNodes[0] && bnNodes[0].classList.add("live"); // first node: always on
 
 function colorizeOK(s) { return s.replace(/OK$/, '<span class="ok">OK</span>'); }
 function typeBoot(li, ci) {
@@ -56,6 +59,8 @@ function typeBoot(li, ci) {
     setTimeout(() => typeBoot(li, ci + 1), reduceMotion ? 0 : 7 + Math.random() * 10);
   } else {
     bootOut += colorizeOK(line) + "\n";
+    if (bnLines[li]) bnLines[li].classList.add("live");
+    if (bnNodes[li + 1]) bnNodes[li + 1].classList.add("live");
     setTimeout(() => typeBoot(li + 1, 0), reduceMotion ? 0 : 90);
   }
 }
@@ -84,6 +89,7 @@ function runHeroReveal() {
   $$(".hud-tag").forEach((el, i) => {
     setTimeout(() => el.classList.add("in"), 500 + 130 * i);
   });
+  setTimeout(() => { const n = $(".hero-net"); if (n) n.classList.add("in"); }, 450);
 }
 
 /* ---------------- custom cursor ---------------- */
@@ -111,7 +117,7 @@ document.addEventListener("mouseenter", () => { if (moved) cursor.classList.remo
 /* ---------------- film-strip ticker ---------------- */
 const filmstrip = $("#filmstrip");
 if (filmstrip) {
-  const words = ["PRODUCT", "ONEPLUS", "OPPO", "TRAVEL", "STREET", "NATURE", "TECH"];
+  const words = ["PRODUCT", "SMARTPHONE", "TRAVEL", "STREET", "NATURE", "AI", "FUTURE"];
   const row = () => words.map((w) => `<span class="hole"></span><span class="word">${w}</span>`).join("") + `<span class="hole"></span>`;
   const track = document.createElement("div");
   track.className = "track";
@@ -151,7 +157,7 @@ function buildGrid(gridEl, list) {
     if (img.complete) done();
     const cap = document.createElement("span");
     cap.className = "tile-cap";
-    cap.innerHTML = `<span>${p.title}</span>${p.brand ? `<span class="brand">${p.brand}</span>` : ""}`;
+    cap.innerHTML = `<span>${p.title}</span>${p.tag ? `<span class="brand">${p.tag}</span>` : ""}`;
     t.append(img, cap);
     t.addEventListener("click", () => openViewer(list, list.indexOf(p)));
     io.observe(t);
@@ -206,7 +212,7 @@ function renderViewer(animate) {
   const p = vList[vIndex];
   const apply = () => {
     vImg.src = big(p); vImg.alt = p.title;
-    $("#v-title").textContent = p.brand ? `${p.title} — ${p.brand}` : p.title;
+    $("#v-title").textContent = p.tag ? `${p.title} — ${p.tag}` : p.title;
     $("#v-count").textContent = `${vIndex + 1} / ${vList.length}`;
     vImg.classList.remove("out");
   };
