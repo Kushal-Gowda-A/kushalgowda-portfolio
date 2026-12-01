@@ -32,7 +32,7 @@ const big = (p) => `images/${p.file}.webp`;
 const small = (p) => `images/${p.file}-s.webp`;
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ---------------- preloader: the shutter fires on your photo ---------------- */
+/* ---------------- preloader: the camera hunts focus, locks, fires ---------------- */
 const preloader = $("#preloader");
 const flash = $("#flash");
 const preName = $("#pre-name");
@@ -43,12 +43,26 @@ const preName = $("#pre-name");
 });
 const nameSpans = $$("span", preName);
 
+const AP = ["ƒ/1.4", "ƒ/2", "ƒ/2.8", "ƒ/4", "ƒ/5.6", "ƒ/8", "ƒ/11"];
+const SS = ["1/30", "1/60", "1/125", "1/250", "1/500", "1/1000", "1/2000"];
+const ISOV = ["ISO 100", "ISO 200", "ISO 400", "ISO 800", "ISO 1600"];
+const mAp = $("#m-ap"), mSs = $("#m-ss"), mIso = $("#m-iso");
+let meterTimers = [];
+if (!reduceMotion) {
+  meterTimers.push(setInterval(() => { mAp.textContent = AP[Math.floor(Math.random() * AP.length)]; }, 70));
+  meterTimers.push(setInterval(() => { mSs.textContent = SS[Math.floor(Math.random() * SS.length)]; }, 55));
+  meterTimers.push(setInterval(() => { mIso.textContent = ISOV[Math.floor(Math.random() * ISOV.length)]; }, 90));
+}
+
 let loadDone = false, finished = false;
 document.body.style.overflow = "hidden";
-requestAnimationFrame(() => requestAnimationFrame(() => {
-  preloader.classList.add("open");
-  nameSpans.forEach((s, i) => setTimeout(() => s.classList.add("in"), 640 + i * 30));
-}));
+
+setTimeout(() => {
+  meterTimers.forEach(clearInterval);
+  mAp.textContent = "ƒ/2.8"; mSs.textContent = "1/500s"; mIso.textContent = "ISO 100";
+  preloader.classList.add("locked");
+  nameSpans.forEach((s, i) => setTimeout(() => s.classList.add("in"), 140 + i * 24));
+}, 1100);
 
 function fireShutterAndFinish() {
   if (finished) return;
@@ -60,12 +74,15 @@ function fireShutterAndFinish() {
   runHeroReveal();
 }
 window.addEventListener("load", () => { loadDone = true; });
-setTimeout(() => { if (loadDone) fireShutterAndFinish(); else window.addEventListener("load", fireShutterAndFinish, { once: true }); }, 1950);
-setTimeout(fireShutterAndFinish, 3200); // hard cap, never block past this
+setTimeout(() => { if (loadDone) fireShutterAndFinish(); else window.addEventListener("load", fireShutterAndFinish, { once: true }); }, 2150);
+setTimeout(fireShutterAndFinish, 3400); // hard cap, never block past this
 
 function runHeroReveal() {
   $$(".hero-name, .reveal-line").forEach((el, i) => {
     setTimeout(() => el.classList.add("in"), 80 * i);
+  });
+  $$(".hud-af, .hud-tag").forEach((el, i) => {
+    setTimeout(() => el.classList.add("in"), 500 + 110 * i);
   });
 }
 
