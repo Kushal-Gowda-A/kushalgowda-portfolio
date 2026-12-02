@@ -3,26 +3,47 @@
    file: name in images/ (each has a large "name.webp" and small "name-s.webp")
    ===================================================================== */
 const WORK = [
-  { file: "photo-04", title: "Above the Clouds",   w: 1200, h: 1599 },
-  { file: "photo-17", title: "Festival Night",      w: 1200, h: 1600 },
-  { file: "photo-09", title: "Tender",              w: 1042, h: 1280 },
-  { file: "photo-06", title: "Wheel of Light",      w: 1200, h: 1599 },
-  { file: "photo-07", title: "Shapes of Light",     w: 1280, h: 1600 },
-  { file: "photo-02", title: "Small World",         w: 1200, h: 1599 },
-  { file: "photo-15", title: "In the Clearing",     w:  960, h: 1280 },
-  { file: "photo-11", title: "Fresh Cut",           w:  960, h: 1280 },
-  { file: "photo-01", title: "Some Endings Arrive Beautifully", w: 1153, h: 1536 },
-  { file: "photo-16", title: "Window Seat",         w: 1200, h: 1600 },
+  { file: "photo-04", title: "Above the Clouds",   cat: "travel" },
+  { file: "photo-17", title: "Festival Night",     cat: "travel" },
+  { file: "photo-09", title: "Tender",             cat: "nature" },
+  { file: "photo-06", title: "Wheel of Light",     cat: "travel" },
+  { file: "photo-07", title: "Shapes of Light",    cat: "details" },
+  { file: "photo-02", title: "Small World",        cat: "nature" },
+  { file: "photo-15", title: "In the Clearing",    cat: "nature" },
+  { file: "photo-11", title: "Fresh Cut",          cat: "details" },
+  { file: "photo-01", title: "Some Endings Arrive Beautifully", cat: "travel" },
+  { file: "photo-16", title: "Window Seat",        cat: "travel" },
+  { file: "photo-05", title: "Night Route",        cat: "travel" },
+  { file: "photo-03", title: "From Above",         cat: "travel" },
+  { file: "photo-18", title: "Hide and Seek",      cat: "nature" },
+  { file: "photo-19", title: "Steel and Sky",      cat: "architecture" },
+  { file: "photo-20", title: "Little Guardian",    cat: "travel" },
+  { file: "photo-21", title: "On Watch",           cat: "nature" },
+  { file: "photo-22", title: "City on Fire",       cat: "travel" },
+  { file: "photo-23", title: "Back of House",      cat: "travel" },
+  { file: "photo-24", title: "Rooftop Lantern",    cat: "architecture" },
+  { file: "photo-25", title: "Folded Light",       cat: "architecture" },
+  { file: "photo-26", title: "Little Armor",       cat: "nature" },
+  { file: "photo-27", title: "Quiet Pasture",      cat: "nature" },
+  { file: "photo-28", title: "Floating Lanterns",  cat: "architecture" },
+  { file: "photo-29", title: "Spiral Bloom",       cat: "architecture" },
+  { file: "photo-30", title: "Walk With Me",       cat: "travel" },
+  { file: "photo-31", title: "Letters, Unsorted",  cat: "details" },
+];
+
+const WORK_CATEGORIES = [
+  { key: "travel", label: "Street &amp; Travel" },
+  { key: "nature", label: "Nature" },
+  { key: "architecture", label: "Architecture" },
+  { key: "details", label: "Details" },
 ];
 
 const TECH = [
-  { file: "photo-10", title: "Full Circle",  tag: "Product Shoot", w: 1280, h: 1280 },
-  { file: "photo-08", title: "Third Wave",   tag: "Product Shoot", w:  864, h: 1276 },
-  { file: "photo-05", title: "Night Route",  tag: "Product Shoot", w: 1200, h: 1600 },
-  { file: "photo-03", title: "From Above",   tag: "Product Shoot", w: 1200, h: 1599 },
-  { file: "photo-14", title: "Red Line",     tag: "Product Shoot", w: 1600, h:  900 },
-  { file: "photo-13", title: "Unboxed",      tag: "Product Shoot", w: 1600, h:  900 },
-  { file: "photo-12", title: "Side Pocket",  tag: "Product Shoot", w: 1599, h: 1155 },
+  { file: "photo-10", title: "Full Circle",  tag: "Product Shoot" },
+  { file: "photo-08", title: "Third Wave",   tag: "Product Shoot" },
+  { file: "photo-14", title: "Red Line",     tag: "Product Shoot" },
+  { file: "photo-13", title: "Unboxed",      tag: "Product Shoot" },
+  { file: "photo-12", title: "Side Pocket",  tag: "Product Shoot" },
 ];
 /* ===================================================================== */
 
@@ -35,38 +56,16 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
 /* ---------------- preloader: the device boots up ---------------- */
 const preloader = $("#preloader");
 const flash = $("#flash");
-const bootLog = $("#boot-log");
+const bootEl = $("#boot");
+const bootNet = $("#boot-net");
 const bootFill = $("#boot-fill");
-const BOOT_LINES = [
-  "KUSHAL_GOWDA_A.SYS",
-  "DISPLAY......... OK",
-  "LENS ARRAY....... OK",
-  "PORTFOLIO........ OK",
-];
-const totalChars = BOOT_LINES.reduce((n, l) => n + l.length, 0);
-let charsDone = 0, bootOut = "";
-const bnNodes = $$("[id^='bn']", $("#boot-net"));
-const bnLines = $$("[id^='bl']", $("#boot-net"));
-bnNodes[0] && bnNodes[0].classList.add("live"); // first node: always on
+const bnNodes = $$(".bn-node:not(.bn-center)", bootNet);
+const bnLines = $$(".bn-line", bootNet);
+const bnPulses = $$(".bn-pulse", bootNet);
+const bnCenter = $("#bn-center");
+const bnRipple = $("#bn-ripple");
 
-function colorizeOK(s) { return s.replace(/OK$/, '<span class="ok">OK</span>'); }
-function typeBoot(li, ci) {
-  if (li >= BOOT_LINES.length) { bootLog.innerHTML = bootOut + '<span class="cursor-blink"></span>'; return; }
-  const line = BOOT_LINES[li];
-  if (ci <= line.length) {
-    bootLog.innerHTML = bootOut + colorizeOK(line.slice(0, ci)) + '<span class="cursor-blink"></span>';
-    if (ci > 0) { charsDone++; bootFill.style.width = Math.min(100, (charsDone / totalChars) * 100) + "%"; }
-    setTimeout(() => typeBoot(li, ci + 1), reduceMotion ? 0 : 7 + Math.random() * 10);
-  } else {
-    bootOut += colorizeOK(line) + "\n";
-    if (bnLines[li]) bnLines[li].classList.add("live");
-    if (bnNodes[li + 1]) bnNodes[li + 1].classList.add("live");
-    setTimeout(() => typeBoot(li + 1, 0), reduceMotion ? 0 : 90);
-  }
-}
-typeBoot(0, 0);
-
-let loadDone = false, finished = false;
+let loadDone = false, finished = false, bootSeqDone = false;
 document.body.style.overflow = "hidden";
 
 function fireShutterAndFinish() {
@@ -78,18 +77,138 @@ function fireShutterAndFinish() {
   document.body.style.overflow = "";
   runHeroReveal();
 }
-window.addEventListener("load", () => { loadDone = true; });
-setTimeout(() => { if (loadDone) fireShutterAndFinish(); else window.addEventListener("load", fireShutterAndFinish, { once: true }); }, 1500);
+
+/* small light travels from each outer node inward along its line */
+function travelPulse(i) {
+  if (reduceMotion) return;
+  const pulse = bnPulses[i];
+  const node = bnNodes[i];
+  const x1 = parseFloat(node.getAttribute("cx")), y1 = parseFloat(node.getAttribute("cy"));
+  const x2 = 100, y2 = 100;
+  const start = performance.now();
+  pulse.style.opacity = "1";
+  function tick(now) {
+    const t = Math.min(1, (now - start) / BOOT_STEP);
+    pulse.setAttribute("cx", x1 + (x2 - x1) * t);
+    pulse.setAttribute("cy", y1 + (y2 - y1) * t);
+    if (t < 1) requestAnimationFrame(tick);
+    else pulse.style.opacity = "0";
+  }
+  requestAnimationFrame(tick);
+}
+
+/* the whole network tilts a little toward the cursor while it loads */
+function onPreloaderMove(e) {
+  const r = preloader.getBoundingClientRect();
+  const fx = (e.clientX - r.left) / r.width - 0.5;
+  const fy = (e.clientY - r.top) / r.height - 0.5;
+  bootNet.style.transform = `rotate(${fx * 4}deg) translate(${fx * 4}px, ${fy * 4}px)`;
+}
+window.addEventListener("mousemove", onPreloaderMove);
+
+const BOOT_STEP = reduceMotion ? 0 : 150;
+function runBoot(i) {
+  if (i >= bnNodes.length) {
+    setTimeout(() => {
+      bnCenter.classList.add("bloom");
+      bnRipple.classList.add("go");
+      bootFill.style.width = "100%";
+      bootSeqDone = true;
+      window.removeEventListener("mousemove", onPreloaderMove);
+      if (loadDone) fireShutterAndFinish();
+      else window.addEventListener("load", fireShutterAndFinish, { once: true });
+    }, BOOT_STEP);
+    return;
+  }
+  bnLines[i].classList.add("live");
+  bnNodes[i].classList.add("live");
+  travelPulse(i);
+  bootFill.style.width = Math.round(((i + 1) / bnNodes.length) * 100) + "%";
+  setTimeout(() => runBoot(i + 1), BOOT_STEP);
+}
+requestAnimationFrame(() => bootEl.classList.add("enter"));
+runBoot(0);
+
+window.addEventListener("load", () => { loadDone = true; if (bootSeqDone) fireShutterAndFinish(); });
 setTimeout(fireShutterAndFinish, 2800); // hard cap, never block past this
 
 function runHeroReveal() {
-  $$(".hero-name, .reveal-line").forEach((el, i) => {
-    setTimeout(() => el.classList.add("in"), 80 * i);
+  $(".hero-cutout") && $(".hero-cutout").classList.add("in");
+  $$(".hero-name, .reveal-line, .hero-reveal-up").forEach((el, i) => {
+    setTimeout(() => el.classList.add("in"), 120 + 80 * i);
   });
-  $$(".hud-tag").forEach((el, i) => {
-    setTimeout(() => el.classList.add("in"), 500 + 130 * i);
+  startHeroCycle();
+}
+
+/* ---------------- hero: cycling word behind the photo ---------------- */
+const heroCycle = $("#hero-cycle");
+function startHeroCycle() {
+  if (!heroCycle || heroCycle.dataset.started) return;
+  heroCycle.dataset.started = "1";
+  const words = ["SMARTPHONES", "AI", "FUTURE", "TECH"];
+  const LEN = Math.max(...words.map((w) => w.length));
+  const board = document.createElement("div");
+  board.className = "flapboard";
+  const tiles = [];
+  for (let i = 0; i < LEN; i++) {
+    const tile = document.createElement("div");
+    tile.className = "flap";
+    tile.innerHTML = "<b>&nbsp;</b>";
+    board.appendChild(tile);
+    tiles.push(tile);
+  }
+  heroCycle.appendChild(board);
+  let hi = 0;
+  function setWord(word) {
+    const padded = word.padEnd(LEN, " ");
+    tiles.forEach((tile, idx) => {
+      const ch = padded[idx];
+      const b = tile.querySelector("b");
+      setTimeout(() => {
+        tile.classList.add("flip");
+        setTimeout(() => {
+          b.innerHTML = ch === " " ? "&nbsp;" : ch;
+          tile.classList.remove("flip");
+        }, 160);
+      }, idx * 45);
+    });
+  }
+  function next() {
+    setWord(words[hi]);
+    hi = (hi + 1) % words.length;
+    setTimeout(next, 2400);
+  }
+  setTimeout(next, 500);
+}
+
+/* ---------------- hero: mouse parallax between the photo and the word behind it ---------------- */
+const heroSection = $("#hero");
+const heroParallax = $("#hero-parallax");
+if (heroSection && heroParallax && window.matchMedia("(hover: hover)").matches) {
+  heroSection.addEventListener("mousemove", (e) => {
+    const r = heroSection.getBoundingClientRect();
+    const fx = (e.clientX - r.left) / r.width - 0.5;
+    const fy = (e.clientY - r.top) / r.height - 0.5;
+    heroParallax.style.transform = `translateX(calc(-50% + ${fx * -10}px)) translateY(${fy * -6}px)`;
+    if (heroCycle) heroCycle.style.transform = `translate(calc(-50% + ${fx * 22}px), calc(-50% + ${fy * 14}px))`;
   });
-  setTimeout(() => { const n = $(".hero-net"); if (n) n.classList.add("in"); }, 450);
+  heroSection.addEventListener("mouseleave", () => {
+    heroParallax.style.transform = "translateX(-50%)";
+    if (heroCycle) heroCycle.style.transform = "translate(-50%,-50%)";
+  });
+}
+
+/* click or tap the photo: a thin ring expands outward from that point and fades — works on touch too */
+if (heroParallax) {
+  heroParallax.addEventListener("click", (e) => {
+    const r = heroParallax.getBoundingClientRect();
+    const ripple = document.createElement("span");
+    ripple.className = "hero-ripple";
+    ripple.style.left = (e.clientX - r.left) + "px";
+    ripple.style.top = (e.clientY - r.top) + "px";
+    heroParallax.appendChild(ripple);
+    ripple.addEventListener("animationend", () => ripple.remove());
+  });
 }
 
 /* ---------------- custom cursor ---------------- */
@@ -110,27 +229,19 @@ window.addEventListener("mousemove", (e) => {
 cursor.classList.add("hide");
 document.addEventListener("mouseover", (e) => {
   cursor.classList.toggle("hover", !!e.target.closest("[data-hover], .tile, button, a"));
+  cursor.classList.toggle("tile-hover", !!e.target.closest(".tile"));
 });
 document.addEventListener("mouseleave", () => cursor.classList.add("hide"));
 document.addEventListener("mouseenter", () => { if (moved) cursor.classList.remove("hide"); });
 
-/* ---------------- film-strip ticker ---------------- */
-const filmstrip = $("#filmstrip");
-if (filmstrip) {
-  const words = ["PRODUCT", "SMARTPHONE", "TRAVEL", "STREET", "NATURE", "AI", "FUTURE"];
-  const row = () => words.map((w) => `<span class="hole"></span><span class="word">${w}</span>`).join("") + `<span class="hole"></span>`;
-  const track = document.createElement("div");
-  track.className = "track";
-  track.innerHTML = row() + row();
-  filmstrip.appendChild(track);
-}
-
-/* ---------------- header scroll progress ---------------- */
+/* ---------------- header scroll progress + shrink ---------------- */
 const progressBar = $("#progress-bar");
+const siteHeader = $("#site-header");
 function onScroll() {
   const h = document.documentElement;
   const scrolled = h.scrollTop / (h.scrollHeight - h.clientHeight);
   progressBar.style.width = `${scrolled * 100}%`;
+  siteHeader.classList.toggle("scrolled", h.scrollTop > 60);
 }
 window.addEventListener("scroll", onScroll, { passive: true });
 
@@ -140,16 +251,19 @@ const io = new IntersectionObserver((entries) => {
 }, { threshold: 0.15 });
 $$(".reveal-up").forEach((el) => io.observe(el));
 
-/* ---------------- justified grid (no cropping) ---------------- */
+/* ---------------- uniform grid: every tile the same shape, cropped to fit ---------------- */
+const canHover = window.matchMedia("(hover: hover)").matches;
 function buildGrid(gridEl, list) {
   gridEl.innerHTML = "";
-  const tiles = list.map((p) => {
+  list.forEach((p) => {
     const t = document.createElement("button");
     t.type = "button"; t.className = "tile";
     t.setAttribute("aria-label", `Open ${p.title}`);
+    const tilt = document.createElement("div");
+    tilt.className = "tile-tilt";
     const img = document.createElement("img");
     img.alt = p.title; img.loading = "lazy"; img.decoding = "async";
-    img.width = p.w; img.height = p.h;
+    img.sizes = "(max-width:640px) 45vw, (max-width:1000px) 30vw, 22vw";
     img.srcset = `${small(p)} 800w, ${big(p)} 1600w`;
     img.src = small(p);
     const done = () => img.classList.add("loaded");
@@ -157,57 +271,116 @@ function buildGrid(gridEl, list) {
     if (img.complete) done();
     const cap = document.createElement("span");
     cap.className = "tile-cap";
-    cap.innerHTML = `<span>${p.title}</span>${p.tag ? `<span class="brand">${p.tag}</span>` : ""}`;
-    t.append(img, cap);
+    cap.innerHTML = `<span class="cap-title">${p.title}</span>${p.tag ? `<span class="brand">${p.tag}</span>` : ""}`;
+    tilt.appendChild(img);
+    t.append(tilt, cap);
     t.addEventListener("click", () => openViewer(list, list.indexOf(p)));
+    if (canHover) {
+      t.addEventListener("mouseenter", () => t.classList.add("tilting"));
+      t.addEventListener("mousemove", (e) => {
+        const r = t.getBoundingClientRect();
+        const fx = (e.clientX - r.left) / r.width - 0.5;
+        const fy = (e.clientY - r.top) / r.height - 0.5;
+        tilt.style.transform = `rotateY(${fx * 8}deg) rotateX(${-fy * 8}deg)`;
+      });
+      t.addEventListener("mouseleave", () => {
+        tilt.style.transform = "rotateY(0) rotateX(0)";
+        t.classList.remove("tilting");
+      });
+    }
     io.observe(t);
-    return { el: t, img, ratio: p.w / p.h };
+    gridEl.appendChild(t);
+  });
+}
+
+/* splits WORK into its categories and builds one labelled, uniform grid per category,
+   plus a quick-jump nav of pills that tracks which category is in view */
+function buildCategorizedGrid(containerEl, navEl, list, categories) {
+  containerEl.innerHTML = "";
+  if (navEl) navEl.innerHTML = "";
+  const blocks = [];
+  categories.forEach((cat) => {
+    const items = list.filter((p) => p.cat === cat.key);
+    if (!items.length) return;
+    const section = document.createElement("div");
+    section.className = "cat-block";
+    section.id = `cat-${cat.key}`;
+    section.innerHTML = `
+      <div class="cat-head reveal-up">
+        <span class="cat-head-label">${cat.label}</span>
+        <span class="cat-head-count" data-count="${items.length}">00</span>
+      </div>
+      <div class="grid"></div>`;
+    containerEl.appendChild(section);
+    const headEl = section.querySelector(".cat-head");
+    io.observe(headEl);
+    const countEl = section.querySelector(".cat-head-count");
+    const countUp = () => {
+      const target = Number(countEl.dataset.count);
+      let n = 0;
+      const step = () => {
+        n++; countEl.textContent = String(n).padStart(2, "0");
+        if (n < target) setTimeout(step, 70);
+      };
+      step();
+    };
+    const countIo = new IntersectionObserver((entries) => {
+      entries.forEach((en) => { if (en.isIntersecting) { countUp(); countIo.disconnect(); } });
+    }, { threshold: 0.6 });
+    countIo.observe(headEl);
+    buildGrid(section.querySelector(".grid"), items);
+    blocks.push(section);
+
+    if (navEl) {
+      const a = document.createElement("a");
+      a.href = `#cat-${cat.key}`; a.textContent = cat.label.replace(/&amp;/g, "&");
+      a.className = "cat-nav-pill"; a.dataset.hover = "";
+      navEl.appendChild(a);
+    }
   });
 
-  function layout() {
-    const width = gridEl.clientWidth;
-    if (!width) return;
-    const mobile = width < 600;
-    const gap = mobile ? 8 : width < 1000 ? 12 : 16;
-    const target = mobile ? 230 : width < 1100 ? 320 : Math.min(460, width / 3.2);
-    gridEl.style.setProperty("--gap", gap + "px");
-    $$(".row", gridEl).forEach((r) => r.remove());
-
-    let row = [], sum = 0;
-    const flush = (last) => {
-      if (!row.length) return;
-      const free = width - gap * (row.length - 1);
-      let h = free / sum;
-      if (last && h > target * 1.15) h = target;
-      const r = document.createElement("div");
-      r.className = "row";
-      row.forEach((t) => {
-        const w = Math.floor(h * t.ratio);
-        t.el.style.width = w + "px"; t.el.style.height = Math.round(h) + "px";
-        t.img.sizes = `${w}px`;
-        r.appendChild(t.el);
+  if (navEl && blocks.length) {
+    const navLinks = $$(".cat-nav-pill", navEl);
+    const activeIo = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        const idx = blocks.indexOf(en.target);
+        if (idx === -1) return;
+        if (en.isIntersecting) {
+          navLinks.forEach((l) => l.classList.remove("active"));
+          navLinks[idx].classList.add("active");
+        }
       });
-      gridEl.appendChild(r);
-      row = []; sum = 0;
-    };
-    tiles.forEach((t) => {
-      row.push(t); sum += t.ratio;
-      if (sum * target + gap * (row.length - 1) >= width) flush(false);
-    });
-    flush(true);
+    }, { rootMargin: "-40% 0px -50% 0px" });
+    blocks.forEach((b) => activeIo.observe(b));
   }
-  layout();
-  let w = gridEl.clientWidth;
-  new ResizeObserver(() => { if (gridEl.clientWidth !== w) { w = gridEl.clientWidth; layout(); } }).observe(gridEl);
 }
-buildGrid($("#work-grid"), WORK);
+
+buildCategorizedGrid($("#work-grid"), $("#work-cat-nav"), WORK, WORK_CATEGORIES);
 buildGrid($("#tech-grid"), TECH);
 
 /* ---------------- lightbox viewer ---------------- */
 const viewer = $("#viewer");
 const vImg = $("#v-img");
+const vFilmstrip = $("#v-filmstrip");
 let vList = [], vIndex = 0, lastFocus = null;
 
+function buildFilmstrip() {
+  vFilmstrip.innerHTML = "";
+  vList.forEach((p, i) => {
+    const th = document.createElement("div");
+    th.className = "v-thumb";
+    th.innerHTML = `<img src="${small(p)}" alt="${p.title}" loading="lazy">`;
+    th.addEventListener("click", () => { vIndex = i; renderViewer(true); });
+    vFilmstrip.appendChild(th);
+  });
+}
+function updateFilmstripActive() {
+  $$(".v-thumb", vFilmstrip).forEach((el, i) => {
+    const active = i === vIndex;
+    el.classList.toggle("active", active);
+    if (active) el.scrollIntoView({ block: "nearest", inline: "center" });
+  });
+}
 function renderViewer(animate) {
   const p = vList[vIndex];
   const apply = () => {
@@ -215,6 +388,7 @@ function renderViewer(animate) {
     $("#v-title").textContent = p.tag ? `${p.title} — ${p.tag}` : p.title;
     $("#v-count").textContent = `${vIndex + 1} / ${vList.length}`;
     vImg.classList.remove("out");
+    updateFilmstripActive();
   };
   if (animate && !reduceMotion) { vImg.classList.add("out"); setTimeout(apply, 200); } else apply();
   [1, -1].forEach((d) => { const n = new Image(); n.src = big(vList[(vIndex + d + vList.length) % vList.length]); });
@@ -222,6 +396,7 @@ function renderViewer(animate) {
 function step(d) { vIndex = (vIndex + d + vList.length) % vList.length; renderViewer(true); }
 function openViewer(list, i) {
   vList = list; vIndex = i; lastFocus = document.activeElement;
+  buildFilmstrip();
   renderViewer(false);
   viewer.hidden = false;
   requestAnimationFrame(() => viewer.classList.add("open"));
@@ -265,3 +440,28 @@ $("#copy-email").addEventListener("click", async () => {
 });
 
 $("#year").textContent = new Date().getFullYear();
+
+/* ---------------- magnetic buttons: pills pull toward the cursor as it approaches, then spring back ----------------
+   the pull and the reach are both capped so that two neighbouring pills (e.g. the email + Instagram
+   buttons in Contact) can never be pulled far enough to touch each other, even from the gap between them. */
+if (canHover) {
+  const magnets = $$(".pill").map((btn) => ({ btn, inside: false }));
+  const MAGNET_RADIUS = 36;
+  const MAX_PULL = 14;
+  const clamp = (v) => Math.max(-MAX_PULL, Math.min(MAX_PULL, v));
+  window.addEventListener("mousemove", (e) => {
+    magnets.forEach((m) => {
+      const r = m.btn.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const dx = e.clientX - cx, dy = e.clientY - cy;
+      const reach = MAGNET_RADIUS + Math.min(r.width, r.height) / 2;
+      if (Math.hypot(dx, dy) < reach) {
+        m.inside = true;
+        m.btn.style.transform = `translate(${clamp(dx * 0.25)}px, ${clamp(dy * 0.3)}px)`;
+      } else if (m.inside) {
+        m.inside = false;
+        m.btn.style.transform = "translate(0,0)";
+      }
+    });
+  });
+}

@@ -14,22 +14,33 @@
 <body>
 
 <div id="grain"></div>
-<div id="cursor"><span id="cursor-dot"></span><span id="cursor-ring"></span></div>
+<div id="cursor"><span id="cursor-dot"></span><span id="cursor-ring"><span id="cursor-label">View</span></span></div>
 
 <div id="preloader">
   <div id="boot">
-    <svg id="boot-net" viewBox="0 0 220 70" aria-hidden="true">
-      <line class="bn-line" id="bl0" x1="10" y1="40" x2="62" y2="16"></line>
-      <line class="bn-line" id="bl1" x1="62" y1="16" x2="114" y2="54"></line>
-      <line class="bn-line" id="bl2" x1="114" y1="54" x2="166" y2="16"></line>
-      <line class="bn-line" id="bl3" x1="166" y1="16" x2="210" y2="40"></line>
-      <circle class="bn-node" id="bn0" cx="10" cy="40" r="4"></circle>
-      <circle class="bn-node" id="bn1" cx="62" cy="16" r="4"></circle>
-      <circle class="bn-node" id="bn2" cx="114" cy="54" r="4"></circle>
-      <circle class="bn-node" id="bn3" cx="166" cy="16" r="4"></circle>
-      <circle class="bn-node" id="bn4" cx="210" cy="40" r="4"></circle>
+    <svg id="boot-net" viewBox="0 0 200 200" aria-hidden="true">
+      <circle id="bn-orbit" cx="100" cy="100" r="88"></circle>
+      <line class="bn-line" id="bl0" x1="100" y1="32" x2="100" y2="100"></line>
+      <line class="bn-line" id="bl1" x1="158.9" y1="66" x2="100" y2="100"></line>
+      <line class="bn-line" id="bl2" x1="158.9" y1="134" x2="100" y2="100"></line>
+      <line class="bn-line" id="bl3" x1="100" y1="168" x2="100" y2="100"></line>
+      <line class="bn-line" id="bl4" x1="41.1" y1="134" x2="100" y2="100"></line>
+      <line class="bn-line" id="bl5" x1="41.1" y1="66" x2="100" y2="100"></line>
+      <circle class="bn-pulse" id="bp0" cx="100" cy="32" r="2.6"></circle>
+      <circle class="bn-pulse" id="bp1" cx="158.9" cy="66" r="2.6"></circle>
+      <circle class="bn-pulse" id="bp2" cx="158.9" cy="134" r="2.6"></circle>
+      <circle class="bn-pulse" id="bp3" cx="100" cy="168" r="2.6"></circle>
+      <circle class="bn-pulse" id="bp4" cx="41.1" cy="134" r="2.6"></circle>
+      <circle class="bn-pulse" id="bp5" cx="41.1" cy="66" r="2.6"></circle>
+      <circle class="bn-node" id="bn0" cx="100" cy="32" r="4"></circle>
+      <circle class="bn-node" id="bn1" cx="158.9" cy="66" r="4"></circle>
+      <circle class="bn-node" id="bn2" cx="158.9" cy="134" r="4"></circle>
+      <circle class="bn-node" id="bn3" cx="100" cy="168" r="4"></circle>
+      <circle class="bn-node" id="bn4" cx="41.1" cy="134" r="4"></circle>
+      <circle class="bn-node" id="bn5" cx="41.1" cy="66" r="4"></circle>
+      <circle id="bn-ripple" cx="100" cy="100" r="5"></circle>
+      <circle class="bn-node bn-center" id="bn-center" cx="100" cy="100" r="5"></circle>
     </svg>
-    <pre id="boot-log"></pre>
     <div id="boot-bar"><i id="boot-fill"></i></div>
   </div>
 </div>
@@ -50,48 +61,43 @@
 <main id="top">
 
   <section id="hero">
-    <div class="hero-media">
-      <img src="images/photo-07.webp" alt="" id="hero-img">
-      <div class="hero-scrim"></div>
-      <svg class="hero-net" viewBox="0 0 100 56" preserveAspectRatio="none" aria-hidden="true">
-        <line class="hn-line" x1="14" y1="40" x2="38" y2="18"></line>
-        <line class="hn-line" x1="38" y1="18" x2="63" y2="30"></line>
-        <line class="hn-line" x1="63" y1="30" x2="86" y2="14"></line>
-        <line class="hn-line pulse-l" x1="38" y1="18" x2="20" y2="8"></line>
-        <circle class="hn-node" cx="14" cy="40" r=".9"></circle>
-        <circle class="hn-node pulse" cx="38" cy="18" r="1.1"></circle>
-        <circle class="hn-node" cx="63" cy="30" r=".9"></circle>
-        <circle class="hn-node pulse" cx="86" cy="14" r="1.1"></circle>
-        <circle class="hn-node" cx="20" cy="8" r=".8"></circle>
-      </svg>
-      <div class="hud-tag" style="top:16%; left:62%;">PRODUCT SHOOT</div>
-      <div class="hud-tag" style="top:38%; left:14%;">FLAGSHIP DEVICE</div>
-      <div class="hud-tag" style="top:72%; left:68%;">STUDIO LIGHT</div>
-      <div class="hud-tag" style="top:58%; left:40%;">2026</div>
+    <p class="eyebrow hero-eyebrow reveal-line"><span>Photographer &middot; Cloud Engineer &middot; Tech Reviewer</span></p>
+    <div class="hero-cycleword" id="hero-cycle" aria-hidden="true"></div>
+    <div class="hero-photo-parallax" id="hero-parallax">
+      <div class="hero-dot" style="top:8%; left:-4%;"></div>
+      <div class="hero-dot" style="top:22%; right:-6%;"></div>
+      <div class="hero-dot" style="top:55%; left:-7%;"></div>
+      <div class="hero-dot" style="top:82%; right:-4%;"></div>
+      <div class="hero-scanline" aria-hidden="true"></div>
+      <div class="hero-photo-breathe">
+        <img src="images/hero-cutout.webp" alt="" id="hero-img" class="hero-cutout">
+      </div>
     </div>
     <div class="hero-content">
-      <p class="eyebrow reveal-line"><span>Photography — Product &amp; Lifestyle</span></p>
       <h1 class="hero-name">
         <span class="line"><span class="focus">KUSHAL</span></span>
         <span class="line"><span class="focus">GOWDA <em>A</em></span></span>
       </h1>
-      <p class="hero-sub reveal-line"><span>Travel, street &amp; nature photography — and product photography for phones that ship.</span></p>
-      <a href="#work" class="hero-cta reveal-up" data-hover>See the work <b>↓</b></a>
+      <p class="hero-tag reveal-line"><span>TRAVEL &middot; TECH &middot; FUTURE</span></p>
     </div>
-    <div class="filmstrip" aria-hidden="true" id="filmstrip"></div>
+    <div class="hero-bio hero-reveal-up">
+      <div class="hero-quote" aria-hidden="true">&rdquo;</div>
+      <p>Half my work is chasing light. The other half is chasing what&rsquo;s next in tech.<br>Same eye, same camera.</p>
+    </div>
   </section>
 
   <section id="work" class="gallery-section">
     <div class="section-head">
-      <p class="eyebrow reveal-up">01 — Photography</p>
+      <p class="eyebrow reveal-up">Photography</p>
       <h2 class="reveal-up">WHERE THE<br>LIGHT WENT.</h2>
     </div>
-    <div class="grid" id="work-grid" data-list="work"></div>
+    <nav class="cat-nav reveal-up" id="work-cat-nav"></nav>
+    <div id="work-grid" class="cat-list"></div>
   </section>
 
   <section id="tech" class="gallery-section alt">
     <div class="section-head">
-      <p class="eyebrow reveal-up">02 — Tech</p>
+      <p class="eyebrow reveal-up">Tech</p>
       <h2 class="reveal-up">PRODUCT SHOTS<br>FOR WHAT'S NEXT.</h2>
     </div>
     <div class="grid" id="tech-grid" data-list="tech"></div>
@@ -99,29 +105,58 @@
 
   <section id="about">
     <div class="about-wrap">
-      <div class="about-media reveal-up">
-        <img src="images/profile.webp" alt="Kushal Gowda A" loading="lazy">
-      </div>
+      <p class="eyebrow reveal-up">About</p>
       <div class="about-copy">
-        <p class="eyebrow reveal-up">03 — About</p>
-        <p class="about-text reveal-up">I pick up a camera for two reasons: to catch something ordinary turning beautiful without warning, and to make a phone look like it's worth holding. Both come down to the same thing — watching the light before I touch anything.</p>
-        <a href="https://instagram.com/withkushal" target="_blank" rel="noopener" class="pill reveal-up" data-hover>@withkushal ↗</a>
+        <div class="about-accent a1" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="6" y="2" width="12" height="20" rx="2.4"/><line x1="10.5" y1="18.4" x2="13.5" y2="18.4"/></svg>
+        </div>
+        <div class="about-accent a2" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="7" y="7" width="10" height="10" rx="1.4"/><line x1="12" y1="2" x2="12" y2="5.2"/><line x1="12" y1="18.8" x2="12" y2="22"/><line x1="2" y1="12" x2="5.2" y2="12"/><line x1="18.8" y1="12" x2="22" y2="12"/></svg>
+        </div>
+        <div class="about-accent a3" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M7 18h10a4 4 0 0 0 .4-7.98 5.5 5.5 0 0 0-10.6-1.5A4.5 4.5 0 0 0 7 18Z"/></svg>
+        </div>
+        <div class="about-quote" aria-hidden="true">&rdquo;</div>
+        <p class="about-text reveal-up">I pick up a <b>camera</b> for one reason — to catch something ordinary turning beautiful before it knows it's being watched. The rest of my day runs on the other side of that same instinct: building <b>cloud systems</b> and pulling apart whatever <b>gadget or AI</b> just shipped to see if it actually holds up. Badminton most evenings keeps the rest of it in proportion.</p>
       </div>
     </div>
   </section>
 
   <section id="contact">
-    <p class="eyebrow reveal-up">04 — Contact</p>
+    <p class="eyebrow reveal-up">Contact</p>
     <h2 class="contact-head reveal-up">LET'S MAKE<br>SOMETHING.</h2>
     <div class="contact-row reveal-up">
       <button id="copy-email" class="pill solid" data-hover>withkushalgowda@gmail.com</button>
       <a href="https://instagram.com/withkushal" target="_blank" rel="noopener" class="pill" data-hover>Instagram ↗</a>
+      <a href="https://www.linkedin.com/in/kushalgowdaa12" target="_blank" rel="noopener" class="pill" data-hover>LinkedIn ↗</a>
+      <a href="https://x.com/WithKushal12" target="_blank" rel="noopener" class="pill" data-hover>X ↗</a>
     </div>
   </section>
 
   <footer>
-    <span>Kushal Gowda A</span>
-    <span id="year"></span>
+    <div class="footer-top">
+      <div class="footer-accent a1" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="7" y="7" width="10" height="10" rx="1.4"/><line x1="12" y1="2" x2="12" y2="5.2"/><line x1="12" y1="18.8" x2="12" y2="22"/><line x1="2" y1="12" x2="5.2" y2="12"/><line x1="18.8" y1="12" x2="22" y2="12"/></svg>
+      </div>
+      <div class="footer-accent a2" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M7 18h10a4 4 0 0 0 .4-7.98 5.5 5.5 0 0 0-10.6-1.5A4.5 4.5 0 0 0 7 18Z"/></svg>
+      </div>
+      <div class="footer-brand">
+        <a href="#top" class="logo" data-hover>KG<span>.</span></a>
+        <span class="footer-year">&copy; <span id="year"></span></span>
+      </div>
+      <div class="footer-social">
+        <a href="https://instagram.com/withkushal" target="_blank" rel="noopener" aria-label="Instagram" data-hover>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg>
+        </a>
+        <a href="https://www.linkedin.com/in/kushalgowdaa12" target="_blank" rel="noopener" aria-label="LinkedIn" data-hover>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="7.5" y1="10" x2="7.5" y2="17"/><circle cx="7.5" cy="6.8" r="1" fill="currentColor" stroke="none"/><path d="M11 17v-4.2c0-1.6 1-2.6 2.3-2.6 1.3 0 2.2 1 2.2 2.6V17"/></svg>
+        </a>
+        <a href="https://x.com/WithKushal12" target="_blank" rel="noopener" aria-label="X" data-hover>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2.6h3.2l-7 8 8.2 10.8h-6.4l-5-6.6-5.8 6.6H2.9l7.5-8.6L2.5 2.6h6.6l4.6 6.1 5.2-6.1Zm-1.1 16.9h1.8L7.3 4.4H5.4l12.4 15.1Z"/></svg>
+        </a>
+      </div>
+    </div>
   </footer>
 
 </main>
@@ -137,6 +172,7 @@
     <span id="v-title"></span>
     <span id="v-count"></span>
   </div>
+  <div id="v-filmstrip"></div>
 </div>
 
 <div id="toast"></div>
