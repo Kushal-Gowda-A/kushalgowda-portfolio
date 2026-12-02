@@ -54,8 +54,22 @@
     <a href="#about" data-hover>About</a>
     <a href="#contact" data-hover>Contact</a>
   </nav>
-  <a class="ig-pill" href="https://instagram.com/withkushal" target="_blank" rel="noopener" data-hover>@withkushal</a>
+  <button class="menu-trigger" id="menu-trigger" aria-label="Open menu" aria-expanded="false">
+    <svg viewBox="0 0 40 40"><polygon class="menu-hex" points="20,5 33,12.5 33,27.5 20,35 7,27.5 7,12.5"/><circle class="menu-dot" cx="20" cy="20" r="2.5"/></svg>
+  </button>
 </header>
+<div class="menu-scrim" id="menu-scrim"></div>
+<nav class="menu-panel" id="menu-panel" aria-hidden="true">
+  <a href="#work">Photography</a>
+  <a href="#tech">Tech</a>
+  <a href="#about">About</a>
+  <a href="#contact">Contact</a>
+  <div class="menu-panel-social">
+    <a href="https://instagram.com/withkushal" target="_blank" rel="noopener">Instagram</a>
+    <a href="https://www.linkedin.com/in/kushalgowdaa12" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="https://x.com/WithKushal12" target="_blank" rel="noopener">X</a>
+  </div>
+</nav>
 <div id="progress"><div id="progress-bar"></div></div>
 
 <main id="top">

@@ -310,6 +310,23 @@ function onScroll() {
 }
 window.addEventListener("scroll", onScroll, { passive: true });
 
+/* ---------------- header menu (hexagon trigger + slide panel) ---------------- */
+const menuTrigger = $("#menu-trigger");
+const menuPanel = $("#menu-panel");
+const menuScrim = $("#menu-scrim");
+function toggleMenu(open) {
+  const next = open ?? !menuPanel.classList.contains("open");
+  menuPanel.classList.toggle("open", next);
+  menuScrim.classList.toggle("open", next);
+  menuTrigger.setAttribute("aria-expanded", String(next));
+  menuPanel.setAttribute("aria-hidden", String(!next));
+}
+if (menuTrigger) {
+  menuTrigger.addEventListener("click", () => toggleMenu());
+  menuScrim.addEventListener("click", () => toggleMenu(false));
+  $$(".menu-panel a").forEach((a) => a.addEventListener("click", () => toggleMenu(false)));
+}
+
 /* ---------------- scroll reveals (IntersectionObserver) ---------------- */
 const io = new IntersectionObserver((entries) => {
   entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
