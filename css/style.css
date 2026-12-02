@@ -226,6 +226,14 @@ button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; 
   position:absolute; z-index:4; top:clamp(90px,10vh,110px); right:clamp(20px,6%,56px);
   font-size:11px; letter-spacing:.2em; margin:0;
 }
+/* mobile-only identity line — bigger, stacked, fills the space above the photo instead of
+   one small dotted sentence; hidden on desktop, where .hero-eyebrow above is used instead */
+.hero-eyebrow-mobile{
+  display:none; position:absolute; z-index:4; top:clamp(90px,10vh,110px); left:20px; right:20px;
+  font-family:var(--display); font-weight:700; font-size:clamp(26px,8vw,34px); line-height:1.05; letter-spacing:-.01em;
+}
+.hero-eyebrow-mobile .dim{ color:var(--text-dim); }
+.hero-eyebrow-mobile .accent{ color:var(--accent); }
 .hero-content{
   position:absolute; z-index:4; left:clamp(20px,6%,56px); bottom:9%;
 }
@@ -255,10 +263,21 @@ button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; 
 .hero-bio p{ font-size:13px; line-height:1.65; color:var(--text-dim); margin:0; }
 
 @media (max-width:760px){
-  .hero-photo-parallax{ height:58vh; }
+  .hero-photo-parallax{ width:82%; height:auto; }
+  .hero-photo-breathe{ height:auto; }
+  .hero-cutout{ width:100%; height:auto; }
+  .hero-eyebrow{ display:none; }
+  .hero-eyebrow-mobile{ display:block; }
   .hero-dot{ display:none; }
   .hero-bio{ display:none; }
-  .hero-content{ left:7%; bottom:6%; }
+  /* tight bottom-right corner, low fade — picked over the bottom-left/full-strength
+     desktop treatment after several rounds of mobile-only comparison (P1c) */
+  .hero-content{ left:auto; right:8px; bottom:2%; text-align:right; opacity:.45; }
+  /* the cycling word gets its own per-word position/size on mobile (set inline by
+     startMobileHeroCycle in main.js) instead of the single shared centred spot above —
+     desktop's transform:translate(-50%,-50%) rule only works for that one fixed spot */
+  .hero-cycleword{ width:max-content; transform:translate(var(--wtx,0), -50%) scale(var(--wscale,1)); }
+  .flapboard{ flex-wrap:wrap; }
 }
 
 /* ---------------- reveal utility ---------------- */

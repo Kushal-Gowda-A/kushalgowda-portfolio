@@ -62,6 +62,11 @@
 
   <section id="hero">
     <p class="eyebrow hero-eyebrow reveal-line"><span>Photographer &middot; Cloud Engineer &middot; Tech Reviewer</span></p>
+    <div class="hero-eyebrow-mobile hero-reveal-up">
+      <div>Photographer.</div>
+      <div class="dim">Cloud&nbsp;Engineer.</div>
+      <div class="accent">Tech&nbsp;Reviewer.</div>
+    </div>
     <div class="hero-cycleword" id="hero-cycle" aria-hidden="true"></div>
     <div class="hero-photo-parallax" id="hero-parallax">
       <div class="hero-dot" style="top:8%; left:-4%;"></div>
@@ -70,7 +75,10 @@
       <div class="hero-dot" style="top:82%; right:-4%;"></div>
       <div class="hero-scanline" aria-hidden="true"></div>
       <div class="hero-photo-breathe">
-        <img src="images/hero-cutout.webp" alt="" id="hero-img" class="hero-cutout">
+        <picture>
+          <source media="(max-width:760px)" srcset="images/hero-cutout-mobile.webp">
+          <img src="images/hero-cutout.webp" alt="" id="hero-img" class="hero-cutout">
+        </picture>
       </div>
     </div>
     <div class="hero-content">

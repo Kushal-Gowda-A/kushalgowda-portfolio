@@ -142,9 +142,13 @@ function runHeroReveal() {
 
 /* ---------------- hero: cycling word behind the photo ---------------- */
 const heroCycle = $("#hero-cycle");
+const isMobileHero = window.matchMedia("(max-width:760px)").matches;
+
 function startHeroCycle() {
   if (!heroCycle || heroCycle.dataset.started) return;
   heroCycle.dataset.started = "1";
+  if (isMobileHero) { startMobileHeroCycle(); return; }
+
   const words = ["SMARTPHONES", "AI", "FUTURE", "TECH"];
   const LEN = Math.max(...words.map((w) => w.length));
   const board = document.createElement("div");
@@ -176,6 +180,67 @@ function startHeroCycle() {
   function next() {
     setWord(words[hi]);
     hi = (hi + 1) % words.length;
+    setTimeout(next, 2400);
+  }
+  setTimeout(next, 500);
+}
+
+/* mobile: each word gets its own compass spot and its own touch point against the
+   body — measured directly from the mobile crop's own pixels (not guessed), the same
+   way SMARTPHONES sits centred behind the neck on desktop, just adapted per word
+   instead of one shared position, since the mobile photo's proportions differ. */
+const MOBILE_WORD_SIZE = "clamp(34px, 12.5vw, 54px)";
+const MOBILE_WORD_CONFIG = [
+  { text: "SMARTPHONES", pos: { top: "66%" }, fontSize: MOBILE_WORD_SIZE, origin: "center center", centerX: true },
+  { text: "AI",          pos: { top: "57%", right: "74.4%" }, fontSize: MOBILE_WORD_SIZE, origin: "right center" },
+  { text: "FUTURE",      pos: { top: "64.6%", left: "58.9%" }, fontSize: MOBILE_WORD_SIZE, origin: "left center" },
+  { text: "TECH",        pos: { top: "72.2%", right: "68.1%" }, fontSize: MOBILE_WORD_SIZE, origin: "right center" },
+];
+function startMobileHeroCycle() {
+  const SIDES = ["top", "left", "right", "bottom"];
+  function buildTiles(word) {
+    heroCycle.innerHTML = '<div class="flapboard"></div>';
+    const board = heroCycle.firstElementChild;
+    return [...word].map((ch) => {
+      const tile = document.createElement("div");
+      tile.className = "flap";
+      tile.innerHTML = "<b>&nbsp;</b>";
+      board.appendChild(tile);
+      return { tile, ch };
+    });
+  }
+  // each tile is a fixed 1ch width regardless of its letter, so the flapboard's width is
+  // already final the instant the (blank) tiles exist — fit before the flip even starts,
+  // not after, so there's no post-hoc snap once the letters land
+  function fitWord() {
+    heroCycle.style.setProperty("--wscale", 1);
+    const heroRect = heroSection.getBoundingClientRect();
+    const wordRect = heroCycle.getBoundingClientRect();
+    const margin = 10;
+    const overflow = Math.max(heroRect.left + margin - wordRect.left, wordRect.right - (heroRect.right - margin), 0);
+    if (overflow > 0) heroCycle.style.setProperty("--wscale", Math.max(0.4, (wordRect.width - overflow) / wordRect.width).toFixed(3));
+  }
+  function setWord(cfg) {
+    SIDES.forEach((s) => (heroCycle.style[s] = ""));
+    Object.assign(heroCycle.style, cfg.pos);
+    if (cfg.centerX) { heroCycle.style.left = "50%"; heroCycle.style.setProperty("--wtx", "-50%"); }
+    else heroCycle.style.setProperty("--wtx", "0");
+    heroCycle.style.fontSize = cfg.fontSize;
+    heroCycle.style.transformOrigin = cfg.origin;
+    const tiles = buildTiles(cfg.text);
+    fitWord();
+    tiles.forEach(({ tile, ch }, idx) => {
+      const b = tile.querySelector("b");
+      setTimeout(() => {
+        tile.classList.add("flip");
+        setTimeout(() => { b.textContent = ch; tile.classList.remove("flip"); }, 160);
+      }, idx * 45);
+    });
+  }
+  let wi = 0;
+  function next() {
+    setWord(MOBILE_WORD_CONFIG[wi]);
+    wi = (wi + 1) % MOBILE_WORD_CONFIG.length;
     setTimeout(next, 2400);
   }
   setTimeout(next, 500);
