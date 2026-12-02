@@ -33,9 +33,10 @@
 
 *{ margin:0; padding:0; box-sizing:border-box; }
 html{ scroll-behavior:smooth; background:var(--bg); scroll-snap-type:y proximity; }
-/* only on the shorter, page-like sections — #work and #tech are long scrollable
-   galleries, and snapping those fights a user mid-scroll through the photos */
-#hero, #about, #contact, footer{ scroll-snap-align:start; }
+/* a snap point only pulls you in when you're near it, so this doesn't fight scrolling
+   once you're deep inside the long galleries below — it just stops you resting halfway
+   between hero and the next section, which was leaving the photo awkwardly cropped */
+#hero, #work, #tech, #about, #contact, footer{ scroll-snap-align:start; }
 body{
   background:var(--bg);
   color:var(--text);
@@ -286,6 +287,15 @@ button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; 
 }
 .hero-bio p{ font-size:13px; line-height:1.65; color:var(--text-dim); margin:0; }
 
+/* fades the text out as the hero scrolls away, instead of leaving it (and the photo)
+   abruptly cropped mid-scroll — cheap: opacity + transform only */
+#hero.leaving .hero-content,
+#hero.leaving .hero-bio,
+#hero.leaving .hero-eyebrow,
+#hero.leaving .hero-eyebrow-mobile{
+  opacity:0; transform:translateY(-18px); transition:opacity .45s var(--ease), transform .45s var(--ease);
+}
+
 @media (max-width:760px){
   .hero-photo-parallax{ width:82%; height:auto; }
   .hero-photo-breathe{ height:auto; }
@@ -314,6 +324,13 @@ button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; 
 
 /* ---------------- gallery sections ---------------- */
 .gallery-section{ padding:110px clamp(20px,5vw,56px) 60px; position:relative; max-width:1800px; margin:0 auto; }
+/* draws in left-to-right as the section arrives — the line that marks the handoff
+   from the previous section completing, instead of just a cut */
+.section-divider{
+  position:absolute; top:0; left:0; right:0; height:2px; background:var(--accent);
+  transform-origin:left center; transform:scaleX(0); transition:transform .9s var(--ease);
+}
+.section-divider.in{ transform:scaleX(1); }
 .gallery-section.alt{ background:var(--bg-tech); }
 .section-head{ margin-bottom:56px; max-width:820px; }
 .section-head h2{

@@ -263,6 +263,17 @@ if (heroSection && heroParallax && window.matchMedia("(hover: hover)").matches) 
   });
 }
 
+/* hero text fades out as you scroll past it, instead of just being cut off mid-scroll —
+   the name/bio/eyebrow dissolve before the halfway point where the photo itself would
+   otherwise be left awkwardly cropped by the viewport */
+if (heroSection) {
+  const heroExitIo = new IntersectionObserver(
+    (entries) => entries.forEach((en) => heroSection.classList.toggle("leaving", en.intersectionRatio < 0.6)),
+    { threshold: [0, 0.2, 0.4, 0.6, 0.8, 1] }
+  );
+  heroExitIo.observe(heroSection);
+}
+
 /* click or tap the photo: a thin ring expands outward from that point and fades — works on touch too */
 if (heroParallax) {
   heroParallax.addEventListener("click", (e) => {
@@ -331,7 +342,7 @@ if (menuTrigger) {
 const io = new IntersectionObserver((entries) => {
   entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
 }, { threshold: 0.15 });
-$$(".reveal-up").forEach((el) => io.observe(el));
+$$(".reveal-up, .section-divider").forEach((el) => io.observe(el));
 
 /* ---------------- uniform grid: every tile the same shape, cropped to fit ---------------- */
 const canHover = window.matchMedia("(hover: hover)").matches;
