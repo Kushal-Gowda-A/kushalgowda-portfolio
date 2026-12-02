@@ -186,15 +186,19 @@ function startHeroCycle() {
 }
 
 /* mobile: each word gets its own compass spot and its own touch point against the
-   body — measured directly from the mobile crop's own pixels (not guessed), the same
-   way SMARTPHONES sits centred behind the neck on desktop, just adapted per word
-   instead of one shared position, since the mobile photo's proportions differ. */
+   body. Positions are stored as fractions of the PHOTO's own rendered box (not the
+   hero section's), and converted to real pixel/percentage positions live, at the
+   moment each word is shown — a percentage of the hero's height would only have been
+   correct for the one aspect ratio it was measured on; different phones render the
+   photo at a different height relative to the hero section, which was landing the
+   touch point in the wrong place and leaving some letters hidden behind the body
+   instead of beside it. */
 const MOBILE_WORD_SIZE = "clamp(34px, 12.5vw, 54px)";
 const MOBILE_WORD_CONFIG = [
-  { text: "SMARTPHONES", pos: { top: "66%" }, fontSize: MOBILE_WORD_SIZE, origin: "center center", centerX: true },
-  { text: "AI",          pos: { top: "57%", right: "74.4%" }, fontSize: MOBILE_WORD_SIZE, origin: "right center" },
-  { text: "FUTURE",      pos: { top: "64.6%", left: "58.9%" }, fontSize: MOBILE_WORD_SIZE, origin: "left center" },
-  { text: "TECH",        pos: { top: "72.2%", right: "68.1%" }, fontSize: MOBILE_WORD_SIZE, origin: "right center" },
+  { text: "SMARTPHONES", yFrac: 0.485, centerX: true, fontSize: MOBILE_WORD_SIZE, origin: "center center" },
+  { text: "AI",          yFrac: 0.15, xFrac: 0.204, anchor: "right", fontSize: MOBILE_WORD_SIZE, origin: "right center" },
+  { text: "FUTURE",      yFrac: 0.30, xFrac: 0.608, anchor: "left",  fontSize: MOBILE_WORD_SIZE, origin: "left center" },
+  { text: "TECH",        yFrac: 0.45, xFrac: 0.280, anchor: "right", fontSize: MOBILE_WORD_SIZE, origin: "right center" },
 ];
 function startMobileHeroCycle() {
   const SIDES = ["top", "left", "right", "bottom"];
@@ -222,9 +226,19 @@ function startMobileHeroCycle() {
   }
   function setWord(cfg) {
     SIDES.forEach((s) => (heroCycle.style[s] = ""));
-    Object.assign(heroCycle.style, cfg.pos);
-    if (cfg.centerX) { heroCycle.style.left = "50%"; heroCycle.style.setProperty("--wtx", "-50%"); }
-    else heroCycle.style.setProperty("--wtx", "0");
+    const heroRect = heroSection.getBoundingClientRect();
+    const photoRect = heroParallax.getBoundingClientRect();
+    const topPct = (((photoRect.top - heroRect.top) + cfg.yFrac * photoRect.height) / heroRect.height) * 100;
+    heroCycle.style.top = topPct + "%";
+    if (cfg.centerX) {
+      heroCycle.style.left = "50%";
+      heroCycle.style.setProperty("--wtx", "-50%");
+    } else {
+      const xPct = (((photoRect.left - heroRect.left) + cfg.xFrac * photoRect.width) / heroRect.width) * 100;
+      if (cfg.anchor === "left") heroCycle.style.left = xPct + "%";
+      else heroCycle.style.right = 100 - xPct + "%";
+      heroCycle.style.setProperty("--wtx", "0");
+    }
     heroCycle.style.fontSize = cfg.fontSize;
     heroCycle.style.transformOrigin = cfg.origin;
     const tiles = buildTiles(cfg.text);
@@ -273,6 +287,13 @@ if (heroSection) {
   );
   heroExitIo.observe(heroSection);
 }
+
+/* Deliberately NOT auto-correcting scroll position here anymore. Two different attempts
+   (CSS scroll-snap, then a JS debounce-and-animate) both ended up feeling laggy/fighty —
+   any code that grabs the scroll after the user has already scrolled reads as the page
+   fighting them, no matter how it's animated. The transition is handled visually instead
+   (hero text fading out above, the section-divider line below) so it looks intentional
+   at whatever point you stop, without ever touching scroll position. */
 
 /* click or tap the photo: a thin ring expands outward from that point and fades — works on touch too */
 if (heroParallax) {
