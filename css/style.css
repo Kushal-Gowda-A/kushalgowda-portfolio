@@ -221,12 +221,18 @@ button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; 
 
 /* ---------------- hero ---------------- */
 #hero{
-  position:relative; height:100vh; min-height:620px; overflow:hidden; background:var(--bg);
+  /* plain vh recomputes live as the mobile browser's address bar shows/hides mid-
+     scroll, so the hero's own height changed under the user while scrolling and the
+     next section's top edge appeared to jump into view. svh is pinned to the
+     toolbar-shown state and never recomputes; kept second so an unsupporting browser
+     falls back to the vh line above it (same pattern coffee-trading-system's own
+     hero uses, min-h-[100svh]). */
+  position:relative; height:100vh; height:100svh; min-height:620px; overflow:hidden; background:var(--bg);
 }
 /* three independent transform layers so parallax (JS), idle breathing (CSS animation)
    and the entrance zoom never fight over the same element's transform property */
 .hero-photo-parallax{
-  position:absolute; z-index:3; left:50%; bottom:0; height:min(96vh,900px);
+  position:absolute; z-index:3; left:50%; bottom:0; height:min(96vh,900px); height:min(96svh,900px);
   transform:translateX(-50%); transition:transform .25s var(--ease-soft);
 }
 .hero-photo-breathe{ height:100%; transform-origin:bottom center; animation:heroBreathe 10s ease-in-out infinite; }
@@ -251,7 +257,7 @@ button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; 
   position:absolute; left:4%; right:4%; top:0; height:1px; background:var(--accent);
   opacity:.4; animation:heroScan 6s ease-in-out infinite;
 }
-@keyframes heroScan{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(calc(min(96vh,900px) - 2px)); } }
+@keyframes heroScan{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(calc(min(96vh,900px) - 2px)); transform:translateY(calc(min(96svh,900px) - 2px)); } }
 
 .hero-ripple{
   position:absolute; width:10px; height:10px; margin:-5px 0 0 -5px; border-radius:50%;
