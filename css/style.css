@@ -29,6 +29,7 @@
   --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --ease: cubic-bezier(.16,1,.3,1);
   --ease-soft: cubic-bezier(.22,1,.36,1);
+  --spring: cubic-bezier(.34,1.56,.64,1);
 }
 
 *{ margin:0; padding:0; box-sizing:border-box; }
@@ -157,24 +158,47 @@ button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; 
    Visible on both desktop and mobile: on mobile it's the only working nav, since the
    inline nav links below are hidden there. */
 .menu-wrap{ position:relative; }
-.menu-trigger{ width:38px; height:38px; cursor:pointer; background:none; border:none; padding:0; }
-.menu-trigger svg{ width:100%; height:100%; }
-.menu-hex{ fill:none; stroke:var(--text-dim); stroke-width:1.4; transition:stroke .25s var(--ease); }
+/* position+z-index above its own siblings .menu-scrim(899)/.menu-panel(900) — all
+   three sit inside .menu-wrap. Without an explicit z-index the trigger has only
+   the implicit stacking level of a plain static element, so the panel (set to
+   cover top:0 for its full height) was painting directly over the button once
+   open — it looked present but no tap could ever reach it, only the scrim or a
+   link could close the menu. Only became obvious once the trigger started
+   visibly rotating into an X on open, implying a tap target that wasn't one. */
+.menu-trigger{ position:relative; z-index:901; width:38px; height:38px; cursor:pointer; background:none; border:none; padding:0; }
+.menu-trigger svg{ width:100%; height:100%; overflow:visible; }
+.menu-hex{
+  fill:none; stroke:var(--text-dim); stroke-width:1.4; transition:stroke .3s var(--ease), transform .5s var(--spring);
+  transform-box:fill-box; transform-origin:center;
+}
 .menu-wrap:hover .menu-hex{ stroke:var(--accent); }
-.menu-dot{ fill:var(--accent); }
+.menu-dot{ fill:var(--accent); transition:transform .4s var(--spring); transform-box:fill-box; transform-origin:center; }
+/* R1's trigger morph, ported — same hexagon markup, the open state is what's new */
+.menu-trigger.open .menu-hex{ stroke:var(--accent); transform:rotate(90deg); }
+.menu-trigger.open .menu-dot{ transform:scale(1.8); animation:menuDotGlow 2.2s ease-in-out infinite; }
+@keyframes menuDotGlow{ 0%,100%{ filter:drop-shadow(0 0 1px var(--accent)); } 50%{ filter:drop-shadow(0 0 6px var(--accent)); } }
 
 /* photo-reveal panel: each link shows one of your own photos behind it on hover —
    opens automatically on hover (desktop) as well as the existing click toggle (mobile,
    where there's no hover to rely on) */
 .menu-panel{
-  position:fixed; top:0; right:0; height:100vh; width:min(480px,86%); background:#0d0d0e; z-index:900;
-  border-left:1px solid var(--line); padding:100px 44px 40px; opacity:0; visibility:hidden;
-  transform:translateX(24px); transition:opacity .4s var(--ease), transform .4s var(--ease), visibility .4s;
+  position:fixed; top:0; right:0; height:100vh; height:100svh; width:min(480px,86%); background:#0d0d0e; z-index:900;
+  border-left:1px solid var(--line); padding:100px 44px; opacity:0; visibility:hidden;
+  /* R1's spring overshoot, ported: a touch of scale alongside the slide so it lands
+     with a slight bounce instead of a flat ease. padding is now symmetric (was
+     100px/40px top/bottom) — that asymmetry was centering the links' flex box within
+     a shorter effective space below than above, biasing the whole cluster down. */
+  transform:translateX(28px) scale(.96); transition:opacity .4s var(--ease), transform .5s var(--spring), visibility .5s;
   display:flex; flex-direction:column; justify-content:center; gap:4px;
 }
-.menu-panel.open{ opacity:1; visibility:visible; transform:translateX(0); }
+.menu-panel.open{ opacity:1; visibility:visible; transform:translateX(0) scale(1); }
 @media (hover:hover){
   .menu-wrap:hover .menu-panel{ opacity:1; visibility:visible; transform:translateX(0); }
+  /* same trigger morph the click/.open path already has, now on hover too — the
+     panel's own spring-overshoot entrance already applied on hover for free,
+     since that transition lives on the base .menu-panel rule, not gated to .open */
+  .menu-wrap:hover .menu-hex{ stroke:var(--accent); transform:rotate(90deg); }
+  .menu-wrap:hover .menu-dot{ transform:scale(1.8); animation:menuDotGlow 2.2s ease-in-out infinite; }
 }
 .menu-link{ position:relative; padding:14px 0; overflow:hidden; }
 .menu-link a{
@@ -193,6 +217,20 @@ button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; 
 @media (max-width:640px){
   .menu-bg{ display:none; }
   .menu-link a{ display:flex; }
+  /* R1's blur-focus spring entrance, ported — scoped to mobile only. Desktop reveals
+     the panel on :hover alone and never toggles .open on these links (only the panel
+     itself gets the hover-driven show), so an unscoped opacity:0 base state here would
+     leave every link invisible on desktop hover. Runs alongside the flap letters
+     below, not instead of them — the flap mechanic is its own kept feature. */
+  .menu-link{
+    opacity:0; filter:blur(5px); transform:scale(.92);
+    transition:opacity .4s var(--spring), filter .4s var(--spring), transform .4s var(--spring);
+  }
+  .menu-panel.open .menu-link{ opacity:1; filter:blur(0); transform:scale(1); }
+  .menu-panel.open .menu-link:nth-child(1){ transition-delay:.05s; }
+  .menu-panel.open .menu-link:nth-child(2){ transition-delay:.11s; }
+  .menu-panel.open .menu-link:nth-child(3){ transition-delay:.17s; }
+  .menu-panel.open .menu-link:nth-child(4){ transition-delay:.23s; }
   .menu-flapboard{ display:flex; gap:.04em; }
   .menu-flap{ position:relative; width:1ch; height:1.1em; overflow:hidden; display:inline-block; }
   .menu-flap b{
@@ -201,17 +239,22 @@ button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; 
   }
   .menu-flap.flip b{ transform:rotateX(90deg); }
 }
-.menu-panel-social{ display:flex; gap:18px; margin-top:24px; }
+.menu-panel-social{ display:flex; gap:12px; margin-top:24px; }
+/* S5 from the social-links demo: a pill shape, pulling gently toward the cursor
+   while hovered. The pull itself is JS (menuSocialLinks in main.js) setting
+   transform directly — this transition is just what eases it back out smoothly
+   on mouseleave, and what the hover border/color changes animate with. */
 .menu-panel-social a{
+  display:inline-flex; align-items:center; padding:9px 16px; border:1px solid var(--line); border-radius:999px;
   font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-dim); text-decoration:none;
-  transition:color .25s var(--ease);
+  transition:color .25s var(--ease), border-color .25s var(--ease), transform .25s var(--spring);
 }
-.menu-panel-social a:hover{ color:var(--accent); }
+.menu-panel-social a:hover{ color:var(--text); border-color:var(--accent); }
 .menu-scrim{
-  position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:899;
-  opacity:0; visibility:hidden; transition:opacity .4s var(--ease), visibility .4s var(--ease);
+  position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:899; backdrop-filter:blur(0px); -webkit-backdrop-filter:blur(0px);
+  opacity:0; visibility:hidden; transition:opacity .4s var(--ease), backdrop-filter .4s var(--ease), visibility .4s var(--ease);
 }
-.menu-scrim.open{ opacity:1; visibility:visible; }
+.menu-scrim.open{ opacity:1; visibility:visible; backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); }
 @media (max-width:640px){
   .site-nav{ display:none; }
 }

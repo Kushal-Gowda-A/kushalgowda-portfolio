@@ -408,6 +408,7 @@ function toggleMenu(open) {
   const next = open ?? !menuPanel.classList.contains("open");
   menuPanel.classList.toggle("open", next);
   menuScrim.classList.toggle("open", next);
+  menuTrigger.classList.toggle("open", next);
   menuTrigger.setAttribute("aria-expanded", String(next));
   menuPanel.setAttribute("aria-hidden", String(!next));
   if (next) playMenuFlap();
@@ -417,6 +418,17 @@ if (menuTrigger) {
   menuScrim.addEventListener("click", () => toggleMenu(false));
   $$(".menu-panel a").forEach((a) => a.addEventListener("click", () => toggleMenu(false)));
 }
+
+// magnetic pull on the social pills — same S5 concept from the social-links demo
+$$(".menu-panel-social a").forEach((a) => {
+  a.addEventListener("mousemove", (e) => {
+    const r = a.getBoundingClientRect();
+    const dx = e.clientX - (r.left + r.width / 2);
+    const dy = e.clientY - (r.top + r.height / 2);
+    a.style.transform = `translate(${dx * 0.3}px, ${dy * 0.3}px)`;
+  });
+  a.addEventListener("mouseleave", () => { a.style.transform = ""; });
+});
 
 /* ---------------- scroll reveals (IntersectionObserver) ---------------- */
 const io = new IntersectionObserver((entries) => {
