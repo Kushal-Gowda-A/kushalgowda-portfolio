@@ -295,6 +295,15 @@ button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; 
 .hero-dot:nth-child(3){ animation-duration:6.2s; animation-delay:-4s; }
 .hero-dot:nth-child(4){ animation-duration:9s; animation-delay:-1s; }
 @keyframes heroDotDrift{ 0%,100%{ transform:translate(0,0); } 50%{ transform:translate(6px,-14px); } }
+/* marks whichever word is currently showing in the cycle below — width/height/
+   box-shadow only, never transform, so it never fights heroDotDrift above for
+   that property (the same two-animations-one-property bug this project keeps
+   running into) */
+.hero-dot.active{
+  width:10px; height:10px; margin:-2px; opacity:1;
+  box-shadow:0 0 16px 4px rgba(232,67,44,.85);
+  transition:width .3s var(--spring), height .3s var(--spring), margin .3s var(--spring), opacity .3s var(--ease), box-shadow .3s var(--ease);
+}
 
 .hero-scanline{
   position:absolute; left:4%; right:4%; top:0; height:1px; background:var(--accent);
@@ -400,6 +409,21 @@ button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; 
 /* ---------------- reveal utility ---------------- */
 .reveal-up, .hero-reveal-up{ opacity:0; transform:translateY(34px); transition:opacity .9s var(--ease), transform .9s var(--ease); }
 .reveal-up.in, .hero-reveal-up.in{ opacity:1; transform:translateY(0); }
+/* the one deliberately different seam, hero into Photography: a wipe instead of
+   the fade-up every other heading gets. A covering ::after sliding away via
+   transform, not a clip-path on the heading itself — clip-path on the observed
+   element changes its effective intersecting area, which pinned Chromium's
+   IntersectionObserver ratio at 0 and meant the threshold:0.15 check this site's
+   reveal observer uses could never fire, leaving the heading permanently at
+   opacity:0 (confirmed directly: removing the clip-path was the only thing that
+   let .in ever get added). The pseudo-element carries none of that risk since
+   it isn't itself the observed target. */
+.work-wipe{ position:relative; }
+.work-wipe::after{
+  content:''; position:absolute; inset:-6px -10px; background:var(--bg); z-index:2;
+  transform-origin:left center; transform:scaleX(1); transition:transform 1s var(--spring) .15s;
+}
+.work-wipe.in::after{ transform:scaleX(0); }
 .reveal-line span{ transform:translateY(110%); transition:transform .9s var(--ease); }
 .reveal-line.in span{ transform:translateY(0); }
 .hero-name.in .focus{ filter:blur(0); opacity:1; transform:scale(1); }
@@ -620,8 +644,21 @@ footer{
 #v-prev:hover, #v-next:hover{ color:var(--text); }
 #v-info{
   position:absolute; left:clamp(20px,5vw,56px); bottom:66px; right:clamp(20px,5vw,56px);
-  display:flex; justify-content:space-between; font-size:12px; letter-spacing:.05em; color:var(--text-dim);
+  display:flex; justify-content:space-between; align-items:flex-end; gap:24px;
+  opacity:1; transform:translateY(0); transition:opacity .3s var(--ease), transform .3s var(--ease);
 }
+#v-info.out{ opacity:0; transform:translateY(8px); }
+#v-info::before{ content:''; position:absolute; left:0; top:-14px; width:26px; height:1px; background:var(--accent); }
+#v-title{
+  display:block; font-family:var(--display); font-weight:700; color:var(--text);
+  font-size:clamp(16px,2vw,21px); letter-spacing:-.005em;
+}
+#v-title .v-tag{
+  display:block; margin-top:5px; font-family:var(--mono); font-weight:400; font-size:11px;
+  letter-spacing:.08em; text-transform:uppercase; color:var(--accent);
+}
+#v-count{ font-family:var(--mono); font-size:12px; letter-spacing:.04em; color:var(--text-faint); white-space:nowrap; }
+#v-count b{ font-weight:400; font-size:15px; color:var(--text-dim); }
 #v-filmstrip{
   position:absolute; left:0; right:0; bottom:0; padding:10px clamp(20px,5vw,56px) 14px;
   display:flex; gap:8px; overflow-x:auto; scrollbar-width:none;

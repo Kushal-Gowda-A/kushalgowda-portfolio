@@ -143,6 +143,10 @@ function runHeroReveal() {
 /* ---------------- hero: cycling word behind the photo ---------------- */
 const heroCycle = $("#hero-cycle");
 const isMobileHero = window.matchMedia("(max-width:760px)").matches;
+const heroDots = $$(".hero-dot");
+function markActiveDot(i) {
+  heroDots.forEach((d, idx) => d.classList.toggle("active", idx === i % heroDots.length));
+}
 
 function startHeroCycle() {
   if (!heroCycle || heroCycle.dataset.started) return;
@@ -179,6 +183,7 @@ function startHeroCycle() {
   }
   function next() {
     setWord(words[hi]);
+    markActiveDot(hi);
     hi = (hi + 1) % words.length;
     setTimeout(next, 2400);
   }
@@ -285,6 +290,7 @@ function startMobileHeroCycle() {
   let wi = 0;
   function next() {
     setWord(MOBILE_WORD_CONFIG[wi]);
+    markActiveDot(wi);
     wi = (wi + 1) % MOBILE_WORD_CONFIG.length;
     setTimeout(next, 2400);
   }
@@ -576,14 +582,22 @@ function updateFilmstripActive() {
 }
 function renderViewer(animate) {
   const p = vList[vIndex];
+  const vInfo = $("#v-info");
   const apply = () => {
     vImg.src = big(p); vImg.alt = p.title;
-    $("#v-title").textContent = p.tag ? `${p.title} — ${p.tag}` : p.title;
-    $("#v-count").textContent = `${vIndex + 1} / ${vList.length}`;
+    $("#v-title").innerHTML = `${p.title}${p.tag ? `<span class="v-tag">${p.tag}</span>` : ""}`;
+    $("#v-count").innerHTML = `<b>${String(vIndex + 1).padStart(2, "0")}</b> / ${String(vList.length).padStart(2, "0")}`;
     vImg.classList.remove("out");
+    vInfo.classList.remove("out");
     updateFilmstripActive();
   };
-  if (animate && !reduceMotion) { vImg.classList.add("out"); setTimeout(apply, 200); } else apply();
+  // the caption now fades/rises with the image instead of just snapping to the
+  // new text mid-crossfade — the two were changing at different speeds before
+  if (animate && !reduceMotion) {
+    vImg.classList.add("out");
+    vInfo.classList.add("out");
+    setTimeout(apply, 200);
+  } else apply();
   [1, -1].forEach((d) => { const n = new Image(); n.src = big(vList[(vIndex + d + vList.length) % vList.length]); });
 }
 function step(d) { vIndex = (vIndex + d + vList.length) % vList.length; renderViewer(true); }
