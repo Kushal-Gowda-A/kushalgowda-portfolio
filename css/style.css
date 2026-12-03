@@ -577,19 +577,20 @@ button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; 
 .contact-row{ display:flex; flex-wrap:wrap; gap:14px; justify-content:center; }
 
 @media (max-width:640px){
-  /* About+Contact+Footer were still ~762px even after the first pass — fit a full
-     844px-tall phone with zero margin, so real browser chrome (address bar) pushed
-     Contact below the fold and it read as two screens again. Tightened further so
-     the stack has real headroom instead of landing exactly at the edge. */
-  #about{ padding:28px 20px 20px; }
+  /* About+Contact+Footer left a visible sliver of the previous section at the
+     bottom of the scroll on taller phones (844px+) — sized with vh-based clamps
+     instead of one fixed breakpoint value, so a tall phone's extra room gets
+     filled with bigger text/spacing while a short one (iPhone SE) still gets the
+     smaller end of the range and keeps fitting without overflowing. */
+  #about{ padding:clamp(24px,4.3vh,36px) 20px clamp(18px,3.1vh,26px); }
   .about-wrap{ padding-left:16px; }
-  .about-copy{ margin-top:12px; }
-  .about-quote{ font-size:24px; margin-bottom:2px; }
-  .about-text{ font-size:14.5px; line-height:1.42; }
-  #contact{ padding:28px 20px 24px; }
-  .contact-head{ font-size:clamp(26px,8vw,36px); margin:8px 0 18px; }
+  .about-copy{ margin-top:clamp(10px,2.15vh,18px); }
+  .about-quote{ font-size:clamp(22px,3.8vh,32px); margin-bottom:4px; }
+  .about-text{ font-size:clamp(14.5px,2.25vh,19px); line-height:1.5; }
+  #contact{ padding:clamp(24px,4vh,34px) 20px clamp(20px,3.6vh,30px); }
+  .contact-head{ font-size:clamp(26px,5.25vh,44px); margin:clamp(8px,1.45vh,12px) 0 clamp(16px,2.85vh,24px); }
   .contact-row{ gap:10px; }
-  .contact-row .pill{ font-size:12px; padding:10px 16px; }
+  .contact-row .pill{ font-size:clamp(12px,1.55vh,13px); padding:clamp(10px,1.45vh,12px) clamp(16px,2.4vh,20px); }
 }
 
 footer{
