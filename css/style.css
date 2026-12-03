@@ -577,18 +577,19 @@ button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; 
 .contact-row{ display:flex; flex-wrap:wrap; gap:14px; justify-content:center; }
 
 @media (max-width:640px){
-  /* About was sized for desktop (100px padding, 24–33px text) and alone took a full
-     phone screen plus scroll — shrunk here so it (and Contact right after it) read
-     as one short page instead of two separate full-screen ones */
-  #about{ padding:44px 20px; }
+  /* About+Contact+Footer were still ~762px even after the first pass — fit a full
+     844px-tall phone with zero margin, so real browser chrome (address bar) pushed
+     Contact below the fold and it read as two screens again. Tightened further so
+     the stack has real headroom instead of landing exactly at the edge. */
+  #about{ padding:28px 20px 20px; }
   .about-wrap{ padding-left:16px; }
-  .about-copy{ margin-top:20px; }
-  .about-quote{ font-size:30px; margin-bottom:4px; }
-  .about-text{ font-size:15.5px; line-height:1.5; }
-  #contact{ padding:44px 20px 40px; }
-  .contact-head{ font-size:clamp(30px,9vw,40px); margin:12px 0 28px; }
+  .about-copy{ margin-top:12px; }
+  .about-quote{ font-size:24px; margin-bottom:2px; }
+  .about-text{ font-size:14.5px; line-height:1.42; }
+  #contact{ padding:28px 20px 24px; }
+  .contact-head{ font-size:clamp(26px,8vw,36px); margin:8px 0 18px; }
   .contact-row{ gap:10px; }
-  .contact-row .pill{ font-size:12px; padding:11px 18px; }
+  .contact-row .pill{ font-size:12px; padding:10px 16px; }
 }
 
 footer{
@@ -612,6 +613,7 @@ footer{
 .footer-accent.a2{ width:26px; height:26px; right:8%; bottom:-10px; animation-delay:-3s; }
 
 @media (max-width:640px){
+  footer{ padding:18px clamp(20px,5vw,56px) 20px; }
   .footer-top{ display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:16px; }
   .footer-accent{ display:none; }
 }
