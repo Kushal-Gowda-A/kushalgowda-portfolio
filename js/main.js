@@ -185,23 +185,28 @@ function startHeroCycle() {
   setTimeout(next, 500);
 }
 
-/* mobile: each word gets its own compass spot and its own touch point against the
-   body. Positions are stored as fractions of the PHOTO's own rendered box (not the
-   hero section's), and converted to real pixel/percentage positions live, at the
-   moment each word is shown — a percentage of the hero's height would only have been
-   correct for the one aspect ratio it was measured on; different phones render the
-   photo at a different height relative to the hero section, which was landing the
-   touch point in the wrong place and leaving some letters hidden behind the body
-   instead of beside it. */
-const MOBILE_WORD_SIZE = "clamp(34px, 12.5vw, 54px)";
+/* mobile: the approved reference (hero-options/mobile-hero-final.html#P1c) anchors
+   AI/FUTURE/TECH from a fixed EDGE, not their centre — SMARTPHONES is the only one
+   centred. Anchoring by edge means that edge (the one closest to the body) always
+   lands at the same spot regardless of word length or shrink, which is what makes it
+   read as "touching" the body; a centre-point scheme (tried first here) doesn't
+   preserve that, since the centre staying put still lets the near edge drift. Each
+   word's anchor is stored as a fraction of the PHOTO's own rendered box, measured
+   directly off P1c, so it's reproduced live from whatever this phone's photo size
+   turns out to be rather than only matching the one aspect ratio it was measured on.
+   anchor "left"/"right" also sets transform-origin to that edge, so the overflow
+   guard below can shrink from the anchor without ever moving it. */
+/* verified against the sandbox's resolved pixel size (not its clamp() expression,
+   which is written in cqw against a differently-padded container and can't be
+   compared directly) — at 390px wide this and P1c's clamp both resolve to ~37.85px */
+const MOBILE_WORD_SIZE = "clamp(28px, 9.7vw, 44px)";
 const MOBILE_WORD_CONFIG = [
-  { text: "SMARTPHONES", yFrac: 0.485, centerX: true, fontSize: MOBILE_WORD_SIZE, origin: "center center" },
-  { text: "AI",          yFrac: 0.15, xFrac: 0.204, anchor: "right", fontSize: MOBILE_WORD_SIZE, origin: "right center" },
-  { text: "FUTURE",      yFrac: 0.30, xFrac: 0.608, anchor: "left",  fontSize: MOBILE_WORD_SIZE, origin: "left center" },
-  { text: "TECH",        yFrac: 0.45, xFrac: 0.280, anchor: "right", fontSize: MOBILE_WORD_SIZE, origin: "right center" },
+  { text: "SMARTPHONES", yFrac: 0.3290, xFrac: 0.5000, anchor: "center", fontSize: MOBILE_WORD_SIZE },
+  { text: "AI",          yFrac: 0.1515, xFrac: 0.2025, anchor: "right",  fontSize: MOBILE_WORD_SIZE },
+  { text: "FUTURE",      yFrac: 0.3014, xFrac: 0.6086, anchor: "left",   fontSize: MOBILE_WORD_SIZE },
+  { text: "TECH",        yFrac: 0.4514, xFrac: 0.2793, anchor: "right",  fontSize: MOBILE_WORD_SIZE },
 ];
 function startMobileHeroCycle() {
-  const SIDES = ["top", "left", "right", "bottom"];
   function buildTiles(word) {
     heroCycle.innerHTML = '<div class="flapboard"></div>';
     const board = heroCycle.firstElementChild;
@@ -213,36 +218,54 @@ function startMobileHeroCycle() {
       return { tile, ch };
     });
   }
-  // each tile is a fixed 1ch width regardless of its letter, so the flapboard's width is
+  // Position is a direct pixel left/top of the word's own top-left corner, placed so its
+  // centre lands on the calibrated point — not a percentage fed through transform(): a
+  // percentage held in a custom property didn't reliably resolve inside translate() in
+  // testing (confirmed via the raw matrix staying untranslated even though the custom
+  // property read back correctly), which is why a centred word was rendering off-centre
+  // with no warning. Scaling (the overflow safety net) is always from "center center", so
+  // shrinking never moves the centre we just placed.
+  // Each tile is a fixed 1ch width regardless of its letter, so the flapboard's size is
   // already final the instant the (blank) tiles exist — fit before the flip even starts,
-  // not after, so there's no post-hoc snap once the letters land
-  function fitWord() {
+  // not after, so there's no post-hoc snap once the letters land.
+  function placeWord(cfg, heroRect, photoRect) {
     heroCycle.style.setProperty("--wscale", 1);
-    const heroRect = heroSection.getBoundingClientRect();
-    const wordRect = heroCycle.getBoundingClientRect();
+    const anchorX = photoRect.left - heroRect.left + cfg.xFrac * photoRect.width;
+    const anchorY = photoRect.top - heroRect.top + cfg.yFrac * photoRect.height;
+    const naturalRect = heroCycle.getBoundingClientRect();
     const margin = 10;
-    const overflow = Math.max(heroRect.left + margin - wordRect.left, wordRect.right - (heroRect.right - margin), 0);
-    if (overflow > 0) heroCycle.style.setProperty("--wscale", Math.max(0.4, (wordRect.width - overflow) / wordRect.width).toFixed(3));
+    let left, originX, scale;
+    if (cfg.anchor === "left") {
+      left = anchorX;
+      originX = "0%";
+      scale = ((heroRect.right - margin) - left) / naturalRect.width;
+    } else if (cfg.anchor === "right") {
+      left = anchorX - naturalRect.width;
+      originX = "100%";
+      scale = (anchorX - (heroRect.left + margin)) / naturalRect.width;
+    } else {
+      left = anchorX - naturalRect.width / 2;
+      originX = "50%";
+      const maxHalfW = Math.min(anchorX - (heroRect.left + margin), (heroRect.right - margin) - anchorX);
+      scale = maxHalfW / (naturalRect.width / 2);
+    }
+    heroCycle.style.left = left + "px";
+    heroCycle.style.top = anchorY - naturalRect.height / 2 + "px";
+    heroCycle.style.transformOrigin = originX + " center";
+    // height always scales from a vertically-centred origin, so the nearer top/bottom
+    // edge sets a second, independent ceiling on top of whichever horizontal one above applies
+    const maxHalfH = Math.min(anchorY - (heroRect.top + margin), (heroRect.bottom - margin) - anchorY);
+    scale = Math.min(scale, maxHalfH / (naturalRect.height / 2));
+    heroCycle.style.setProperty("--wscale", Math.max(0.4, Math.min(1, scale)).toFixed(3));
   }
   function setWord(cfg) {
-    SIDES.forEach((s) => (heroCycle.style[s] = ""));
+    heroCycle.style.left = "";
+    heroCycle.style.top = "";
+    heroCycle.style.fontSize = cfg.fontSize;
     const heroRect = heroSection.getBoundingClientRect();
     const photoRect = heroParallax.getBoundingClientRect();
-    const topPct = (((photoRect.top - heroRect.top) + cfg.yFrac * photoRect.height) / heroRect.height) * 100;
-    heroCycle.style.top = topPct + "%";
-    if (cfg.centerX) {
-      heroCycle.style.left = "50%";
-      heroCycle.style.setProperty("--wtx", "-50%");
-    } else {
-      const xPct = (((photoRect.left - heroRect.left) + cfg.xFrac * photoRect.width) / heroRect.width) * 100;
-      if (cfg.anchor === "left") heroCycle.style.left = xPct + "%";
-      else heroCycle.style.right = 100 - xPct + "%";
-      heroCycle.style.setProperty("--wtx", "0");
-    }
-    heroCycle.style.fontSize = cfg.fontSize;
-    heroCycle.style.transformOrigin = cfg.origin;
     const tiles = buildTiles(cfg.text);
-    fitWord();
+    placeWord(cfg, heroRect, photoRect);
     tiles.forEach(({ tile, ch }, idx) => {
       const b = tile.querySelector("b");
       setTimeout(() => {
@@ -263,7 +286,12 @@ function startMobileHeroCycle() {
 /* ---------------- hero: mouse parallax between the photo and the word behind it ---------------- */
 const heroSection = $("#hero");
 const heroParallax = $("#hero-parallax");
-if (heroSection && heroParallax && window.matchMedia("(hover: hover)").matches) {
+// gated on hover-capability alone, this also fired on a mobile-width viewport being
+// tested with a real mouse (e.g. the locked-size preview on a laptop): it overwrote
+// the cycling word's own transform outright, yanking it off its calibrated anchor on
+// every mousemove. A real phone never has hover, so isMobileHero being true here only
+// ever happens in that mouse-on-narrow-viewport case — skip the whole effect then too.
+if (heroSection && heroParallax && !isMobileHero && window.matchMedia("(hover: hover)").matches) {
   heroSection.addEventListener("mousemove", (e) => {
     const r = heroSection.getBoundingClientRect();
     const fx = (e.clientX - r.left) / r.width - 0.5;
@@ -346,12 +374,43 @@ window.addEventListener("scroll", onScroll, { passive: true });
 const menuTrigger = $("#menu-trigger");
 const menuPanel = $("#menu-panel");
 const menuScrim = $("#menu-scrim");
+// mobile only: rebuild each main nav link's text into split-flap tiles — the photo
+// reveal above depends on :hover, which touch devices don't have, so this plays the
+// flip-in once instead, each time the panel opens
+const menuFlapLinks = window.matchMedia("(max-width:640px)").matches
+  ? $$(".menu-link a").map((a) => {
+      const word = a.textContent;
+      const board = document.createElement("span");
+      board.className = "menu-flapboard";
+      const tiles = [...word].map((ch) => {
+        const tile = document.createElement("span");
+        tile.className = "menu-flap";
+        tile.innerHTML = "<b>&nbsp;</b>";
+        board.appendChild(tile);
+        return { tile, ch };
+      });
+      a.textContent = "";
+      a.appendChild(board);
+      return tiles;
+    })
+  : [];
+function playMenuFlap() {
+  menuFlapLinks.forEach((tiles) => {
+    tiles.forEach(({ tile, ch }, idx) => {
+      setTimeout(() => {
+        tile.classList.add("flip");
+        setTimeout(() => { tile.querySelector("b").textContent = ch; tile.classList.remove("flip"); }, 150);
+      }, idx * 35);
+    });
+  });
+}
 function toggleMenu(open) {
   const next = open ?? !menuPanel.classList.contains("open");
   menuPanel.classList.toggle("open", next);
   menuScrim.classList.toggle("open", next);
   menuTrigger.setAttribute("aria-expanded", String(next));
   menuPanel.setAttribute("aria-hidden", String(!next));
+  if (next) playMenuFlap();
 }
 if (menuTrigger) {
   menuTrigger.addEventListener("click", () => toggleMenu());
