@@ -234,19 +234,27 @@ function startMobileHeroCycle() {
     const anchorY = photoRect.top - heroRect.top + cfg.yFrac * photoRect.height;
     const naturalRect = heroCycle.getBoundingClientRect();
     const margin = 10;
+    // anchorX/anchorY are distances from the hero box's own top-left corner, not
+    // viewport positions — so every margin check below has to stay in that same
+    // hero-relative frame (0..heroRect.width, 0..heroRect.height). Comparing them
+    // against heroRect.top/.right/.bottom directly (viewport-relative) only ever
+    // came out right when the hero happened to sit flush at viewport (0,0) — true
+    // on first load, false the instant the page is scrolled at all. Every cycle
+    // tick that fired while scrolled anywhere but exactly the top computed a
+    // bogus, usually tiny, scale from mixing the two frames.
     let left, originX, scale;
     if (cfg.anchor === "left") {
       left = anchorX;
       originX = "0%";
-      scale = ((heroRect.right - margin) - left) / naturalRect.width;
+      scale = ((heroRect.width - margin) - left) / naturalRect.width;
     } else if (cfg.anchor === "right") {
       left = anchorX - naturalRect.width;
       originX = "100%";
-      scale = (anchorX - (heroRect.left + margin)) / naturalRect.width;
+      scale = (anchorX - margin) / naturalRect.width;
     } else {
       left = anchorX - naturalRect.width / 2;
       originX = "50%";
-      const maxHalfW = Math.min(anchorX - (heroRect.left + margin), (heroRect.right - margin) - anchorX);
+      const maxHalfW = Math.min(anchorX - margin, (heroRect.width - margin) - anchorX);
       scale = maxHalfW / (naturalRect.width / 2);
     }
     heroCycle.style.left = left + "px";
@@ -254,7 +262,7 @@ function startMobileHeroCycle() {
     heroCycle.style.transformOrigin = originX + " center";
     // height always scales from a vertically-centred origin, so the nearer top/bottom
     // edge sets a second, independent ceiling on top of whichever horizontal one above applies
-    const maxHalfH = Math.min(anchorY - (heroRect.top + margin), (heroRect.bottom - margin) - anchorY);
+    const maxHalfH = Math.min(anchorY - margin, (heroRect.height - margin) - anchorY);
     scale = Math.min(scale, maxHalfH / (naturalRect.height / 2));
     heroCycle.style.setProperty("--wscale", Math.max(0.4, Math.min(1, scale)).toFixed(3));
   }
