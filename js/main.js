@@ -687,6 +687,11 @@ function buildGrid(gridEl, list) {
     t.type = "button"; t.className = "tile";
     t.dataset.file = p.file;
     t.setAttribute("aria-label", `Open ${p.title}`);
+    // each tile's own scatter angle + a slight random delay, so a whole row
+    // crossing the reveal threshold at once still tosses in staggered rather
+    // than snapping into place together
+    t.style.setProperty("--rot", (Math.random() * 16 - 8).toFixed(1) + "deg");
+    t.style.transitionDelay = Math.round(Math.random() * 120) + "ms";
     const tilt = document.createElement("div");
     tilt.className = "tile-tilt";
     const img = document.createElement("img");
