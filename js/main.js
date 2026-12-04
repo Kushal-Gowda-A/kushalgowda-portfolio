@@ -603,13 +603,27 @@ if (tabbar) {
   }
 
   // a tap-feel cue — this is the one spot on the site styled like a native
-  // app's tab bar, so it's the one spot that gets a native-style haptic tick
+  // app's tab bar, so it's the one spot that gets a native-style haptic tick,
+  // a ring that bursts outward from the tap, and the icon itself popping with
+  // a little spring overshoot instead of just swapping color
   tabLinks.forEach((l) => l.addEventListener("click", () => {
     haptic();
-    justTapped = true;
-    tabbar.classList.add("hide");
+    const ripple = document.createElement("span");
+    ripple.className = "tab-ripple";
+    l.appendChild(ripple);
+    ripple.addEventListener("animationend", () => ripple.remove());
+    l.classList.remove("pop");
+    void l.offsetWidth;
+    l.classList.add("pop");
+    // hiding is held off until the pop/ripple have actually played out —
+    // doing it immediately cut the feedback short, fading the whole bar out
+    // from underneath an animation that was only a third of the way through
     clearTimeout(tapTimer);
-    tapTimer = setTimeout(() => { justTapped = false; syncTabbar(); }, 1200);
+    tapTimer = setTimeout(() => {
+      justTapped = true;
+      syncTabbar();
+      tapTimer = setTimeout(() => { justTapped = false; syncTabbar(); }, 1200);
+    }, 550);
   }));
 }
 
