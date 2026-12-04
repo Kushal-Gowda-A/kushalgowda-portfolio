@@ -635,16 +635,22 @@ button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; 
   .about-copy{ margin-top:clamp(8px,1.8vh,16px); }
   .about-quote{ font-size:clamp(20px,3.4vh,32px); margin-bottom:4px; }
   .about-text{ font-size:clamp(13.5px,2.05vh,19px); line-height:1.48; }
-  /* Contact is its own full-screen page too, same as About, not a compact
-     block tacked on right after it. min-height (not height) so content
-     taller than the viewport on a short phone still shows in full rather
-     than clipping; 100dvh tracks the real visible height as the address
-     bar hides or shows instead of the static 100vh, which is why the
-     centring looked unreliable before. */
+  /* Contact is its own full-screen page too, same as About. But at the very
+     bottom of the document, the footer has to be fully visible, which
+     always pushes the scroll position so exactly the footer's own height
+     scrolls off the top of Contact — dropping out of equal centring, it
+     read as more space below the text than above it. Content can't know
+     the footer's height, but it's stable (~68px on this footer), so the
+     padding split is biased by half of that either way: it still sums to
+     plain centring (justify-content:center splits whatever's left evenly
+     on top of this split), but the extra reserved up top is exactly what
+     the footer's height quietly removes, leaving both gaps equal once it
+     does. */
   #contact{
     min-height:100vh; min-height:100dvh; box-sizing:border-box;
-    padding:20px clamp(20px,6vw,28px); display:flex; flex-direction:column;
-    align-items:center; justify-content:center; border-top:1px solid var(--line);
+    padding:165px clamp(20px,6vw,28px) 27px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    border-top:1px solid var(--line);
   }
   .contact-head{ font-size:clamp(26px,5.25vh,44px); margin:clamp(8px,1.45vh,12px) 0 clamp(16px,2.85vh,24px); }
   .contact-row{ gap:10px; }
