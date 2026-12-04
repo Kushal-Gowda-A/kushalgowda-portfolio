@@ -499,7 +499,7 @@ function toggleMenu(open) {
   if (next) playMenuFlap();
 }
 if (menuTrigger) {
-  menuTrigger.addEventListener("click", () => toggleMenu());
+  menuTrigger.addEventListener("click", () => { haptic(); toggleMenu(); });
   menuScrim.addEventListener("click", () => toggleMenu(false));
   $$(".menu-panel a").forEach((a) => a.addEventListener("click", () => toggleMenu(false)));
 }
