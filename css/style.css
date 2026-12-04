@@ -601,12 +601,29 @@ button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; 
 #contact{
   padding:110px clamp(20px,5vw,56px) 70px; text-align:center;
   display:flex; flex-direction:column; align-items:center;
+  position:relative; overflow:hidden;
 }
 .contact-head{
   font-family:var(--display); font-weight:700; text-transform:uppercase;
   font-size:clamp(40px,9vw,104px); line-height:.96; margin:18px 0 48px; letter-spacing:-.01em;
 }
 .contact-row{ display:flex; flex-wrap:wrap; gap:14px; justify-content:center; }
+#contact > .eyebrow, #contact .contact-head, #contact .contact-row{ position:relative; z-index:1; }
+
+/* floating decoration (phone/chip/cloud — the same icons as About's desktop
+   accents — plus mail/@/chat/pin for Contact's own channels), kept to the
+   top band, bottom band or far edges so they never cross the big centred
+   headline. Mobile gets its own smaller/closer positions below. */
+.contact-ico{ display:block; position:absolute; color:var(--text-faint); pointer-events:none; z-index:0; animation:contactIcoDrift ease-in-out infinite; }
+.contact-ico svg{ width:100%; height:100%; display:block; fill:none; stroke:currentColor; stroke-width:1.4; }
+.contact-ico.ci1{ width:48px; height:48px; left:9%; top:14%; animation-duration:7s; }
+.contact-ico.ci2{ width:40px; height:40px; right:11%; top:17%; animation-duration:9s; animation-delay:-3s; }
+.contact-ico.ci3{ width:44px; height:44px; right:4%; top:56%; animation-duration:6.4s; animation-delay:-1.5s; }
+.contact-ico.ci4{ width:42px; height:42px; left:4%; top:46%; animation-duration:7.5s; }
+.contact-ico.ci5{ width:38px; height:38px; right:15%; bottom:13%; animation-duration:8.6s; animation-delay:-2s; }
+.contact-ico.ci6{ width:42px; height:42px; left:11%; bottom:11%; animation-duration:6.8s; animation-delay:-4s; }
+.contact-ico.ci7{ width:38px; height:38px; left:18%; bottom:7%; animation-duration:9.4s; animation-delay:-1s; }
+@keyframes contactIcoDrift{ 0%,100%{ transform:translate(0,0); } 50%{ transform:translate(7px,-14px); } }
 
 @media (max-width:640px){
   /* About is its own full-bleed page on mobile (CRT scanlines + darkroom
@@ -650,11 +667,22 @@ button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; 
     min-height:100vh; min-height:100dvh; box-sizing:border-box;
     padding:165px clamp(20px,6vw,28px) 27px;
     display:flex; flex-direction:column; align-items:center; justify-content:center;
-    border-top:1px solid var(--line);
+    border-top:1px solid var(--line); position:relative; overflow:hidden;
   }
   .contact-head{ font-size:clamp(26px,5.25vh,44px); margin:clamp(8px,1.45vh,12px) 0 clamp(16px,2.85vh,24px); }
   .contact-row{ gap:10px; }
   .contact-row .pill{ font-size:clamp(12px,1.55vh,13px); padding:clamp(10px,1.45vh,12px) clamp(16px,2.4vh,20px); }
+
+  /* smaller, closer-in positions for the floating icons on mobile — same
+     icons and animation as the desktop rule above, just repositioned and
+     resized for the narrower, taller layout. */
+  .contact-ico.ci1{ width:30px; height:30px; left:9%; top:31%; right:auto; bottom:auto; }
+  .contact-ico.ci2{ width:26px; height:26px; right:11%; top:33%; left:auto; bottom:auto; }
+  .contact-ico.ci3{ width:28px; height:28px; right:4%; top:52%; left:auto; bottom:auto; }
+  .contact-ico.ci4{ width:26px; height:26px; left:3%; top:40%; right:auto; bottom:auto; }
+  .contact-ico.ci5{ width:24px; height:24px; right:13%; bottom:18%; left:auto; top:auto; }
+  .contact-ico.ci6{ width:28px; height:28px; left:10%; bottom:16%; right:auto; top:auto; }
+  .contact-ico.ci7{ width:26px; height:26px; left:40%; bottom:6%; right:auto; top:auto; }
 }
 
 footer{
