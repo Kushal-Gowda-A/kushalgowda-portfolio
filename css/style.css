@@ -518,6 +518,15 @@ button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; 
   opacity:0; transform:translateY(30px);
   transition:opacity .8s var(--ease), transform .8s var(--ease);
 }
+/* a shimmer placeholder while the photo itself is still loading, instead of
+   flat empty space — gone the instant the real image fades in on top, and
+   :has() lets this live purely in CSS with no load-state bookkeeping in JS */
+.tile:has(img:not(.loaded))::after{
+  content:''; position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:linear-gradient(100deg, transparent 35%, rgba(244,241,234,.08) 50%, transparent 65%);
+  background-size:200% 100%; animation:tileShimmer 1.6s ease-in-out infinite;
+}
+@keyframes tileShimmer{ 0%{ background-position:140% 0; } 100%{ background-position:-40% 0; } }
 /* perspective is added only to the one tile being hovered (see main.js) — a 3D
    rendering context on every tile at once is what was causing the scroll jank */
 .tile.tilting{ perspective:700px; }
@@ -774,6 +783,9 @@ footer{
   animation:vBreathe 12s ease-in-out infinite;
 }
 #v-img.out{ opacity:0; }
+/* the open/close morph drives transform via inline style, which a running
+   CSS animation on the same property would otherwise win over every frame */
+#v-img.morphing{ animation:none; }
 @keyframes vBreathe{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.025); } }
 #v-close{
   position:absolute; top:28px; right:clamp(20px,5vw,56px); font-size:12px;

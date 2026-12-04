@@ -52,6 +52,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const big = (p) => `images/${p.file}.webp`;
 const small = (p) => `images/${p.file}-s.webp`;
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function haptic(ms = 10) { if (navigator.vibrate) navigator.vibrate(ms); }
 
 /* ---------------- preloader: the device boots up ---------------- */
 const preloader = $("#preloader");
@@ -300,6 +301,15 @@ function startMobileHeroCycle() {
 /* ---------------- hero: mouse parallax between the photo and the word behind it ---------------- */
 const heroSection = $("#hero");
 const heroParallax = $("#hero-parallax");
+
+// photo transform is composed from two independent sources (pointer/tilt translate,
+// scroll-velocity skew below) in one place, so neither ever stomps the other's inline
+// style — the same two-writers-one-property bug this project keeps running into.
+let heroPX = 0, heroPY = 0, heroSkew = 0;
+function applyHeroTransform() {
+  heroParallax.style.transform = `translateX(calc(-50% + ${heroPX}px)) translateY(${heroPY}px) skewY(${heroSkew}deg)`;
+}
+
 // gated on hover-capability alone, this also fired on a mobile-width viewport being
 // tested with a real mouse (e.g. the locked-size preview on a laptop): it overwrote
 // the cycling word's own transform outright, yanking it off its calibrated anchor on
@@ -310,11 +320,13 @@ if (heroSection && heroParallax && !isMobileHero && window.matchMedia("(hover: h
     const r = heroSection.getBoundingClientRect();
     const fx = (e.clientX - r.left) / r.width - 0.5;
     const fy = (e.clientY - r.top) / r.height - 0.5;
-    heroParallax.style.transform = `translateX(calc(-50% + ${fx * -10}px)) translateY(${fy * -6}px)`;
+    heroPX = fx * -10; heroPY = fy * -6;
+    applyHeroTransform();
     if (heroCycle) heroCycle.style.transform = `translate(calc(-50% + ${fx * 22}px), calc(-50% + ${fy * 14}px))`;
   });
   heroSection.addEventListener("mouseleave", () => {
-    heroParallax.style.transform = "translateX(-50%)";
+    heroPX = 0; heroPY = 0;
+    applyHeroTransform();
     if (heroCycle) heroCycle.style.transform = "translate(-50%,-50%)";
   });
 }
@@ -331,8 +343,8 @@ if (heroSection && heroParallax && isMobileHero && window.DeviceOrientationEvent
     if (!tiltBaseline) { tiltBaseline = { g: e.gamma, b: e.beta }; return; }
     const fx = Math.max(-1, Math.min(1, (e.gamma - tiltBaseline.g) / 22));
     const fy = Math.max(-1, Math.min(1, (e.beta - tiltBaseline.b) / 22));
-    heroParallax.style.transform = `translateX(calc(-50% + ${fx * -8}px)) translateY(${fy * -5}px)`;
-    if (heroCycle) heroCycle.style.transform = `translate(calc(-50% + ${fx * 16}px), calc(-50% + ${fy * 10}px))`;
+    heroPX = fx * -8; heroPY = fy * -5;
+    applyHeroTransform();
   }
   function startTilt() {
     if (tiltActive) return;
@@ -361,6 +373,32 @@ if (heroSection) {
     { threshold: [0, 0.2, 0.4, 0.6, 0.8, 1] }
   );
   heroExitIo.observe(heroSection);
+}
+
+/* ---------------- hero: scroll-velocity skew ----------------
+   a slight lean on the photo proportional to how fast the page is moving — gone the
+   moment scrolling settles, via the same rAF loop that measures it, not a separate timer
+   that could outlive or race the measurement. Composed through applyHeroTransform so it
+   never fights the pointer/tilt translate above for the same transform property. */
+if (heroParallax && !reduceMotion) {
+  let lastScrollY = window.scrollY, skewLoopRunning = false;
+  function skewLoop() {
+    const dy = window.scrollY - lastScrollY;
+    lastScrollY = window.scrollY;
+    const target = Math.max(-6, Math.min(6, dy * 0.5));
+    heroSkew += (target - heroSkew) * 0.25;
+    applyHeroTransform();
+    if (Math.abs(heroSkew) > 0.02 || Math.abs(dy) > 0.1) {
+      requestAnimationFrame(skewLoop);
+    } else {
+      heroSkew = 0;
+      applyHeroTransform();
+      skewLoopRunning = false;
+    }
+  }
+  window.addEventListener("scroll", () => {
+    if (!skewLoopRunning) { skewLoopRunning = true; requestAnimationFrame(skewLoop); }
+  }, { passive: true });
 }
 
 /* Deliberately NOT auto-correcting scroll position here anymore. Two different attempts
@@ -485,15 +523,22 @@ if (tabbar) {
   // only ever on screen when the page is still, not fighting live content.
   // Arriving at a new section is the one exception: it's forced back on
   // screen briefly so the indicator's slide into place is actually seen,
-  // then left to the scroll-direction rule again.
-  let onHero = true, menuOpen = false, lastY = window.scrollY, scrolledDown = false, peeking = false, peekTimer;
+  // then left to the scroll-direction rule again — except About and Contact,
+  // which are each one deliberately full-screen, carefully centred "page"
+  // rather than a long scroll; a peek there reliably lands on the social
+  // pills or the bio text, so those two don't get one, same as the hero.
+  // Tapping a tab is its own case: the user already knows where they're
+  // headed, so once the jump lands it should go straight back to hidden
+  // instead of peeking — the peek is for confirming where organic scrolling
+  // landed you, which a deliberate tap doesn't need.
+  let onFullPage = true, menuOpen = false, lastY = window.scrollY, scrolledDown = false, peeking = false, peekTimer, justTapped = false, tapTimer;
   function syncTabbar() {
     const scrollingDown = window.scrollY > lastY + 4;
     const scrollingUp = window.scrollY < lastY - 4;
     if (scrollingDown) scrolledDown = true;
     else if (scrollingUp || window.scrollY < 40) scrolledDown = false;
     lastY = window.scrollY;
-    tabbar.classList.toggle("hide", !peeking && (onHero || menuOpen || scrolledDown));
+    tabbar.classList.toggle("hide", justTapped || onFullPage || (!peeking && (menuOpen || scrolledDown)));
   }
   window.addEventListener("scroll", syncTabbar, { passive: true });
 
@@ -505,6 +550,7 @@ if (tabbar) {
         const link = tabLinks.find((l) => l.dataset.tab === id);
         tabLinks.forEach((l) => l.classList.toggle("active", l === link));
         moveIndicator(link);
+        if (justTapped || id === "about" || id === "contact") return;
         peeking = true;
         syncTabbar();
         clearTimeout(peekTimer);
@@ -515,11 +561,16 @@ if (tabbar) {
   );
   tabSections.forEach((s) => tabIo.observe(s));
 
-  const heroIo = new IntersectionObserver(
-    (entries) => entries.forEach((en) => { onHero = en.isIntersecting; syncTabbar(); }),
+  const fullPageIds = new Set();
+  const fullPageIo = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((en) => { en.isIntersecting ? fullPageIds.add(en.target.id) : fullPageIds.delete(en.target.id); });
+      onFullPage = fullPageIds.size > 0;
+      syncTabbar();
+    },
     { threshold: 0.5 }
   );
-  if (heroSection) heroIo.observe(heroSection);
+  [heroSection, $("#about"), $("#contact")].filter(Boolean).forEach((s) => fullPageIo.observe(s));
   if (menuTrigger) {
     const obs = new MutationObserver(() => { menuOpen = menuPanel.classList.contains("open"); syncTabbar(); });
     obs.observe(menuPanel, { attributes: true, attributeFilter: ["class"] });
@@ -527,7 +578,13 @@ if (tabbar) {
 
   // a tap-feel cue — this is the one spot on the site styled like a native
   // app's tab bar, so it's the one spot that gets a native-style haptic tick
-  tabLinks.forEach((l) => l.addEventListener("click", () => { if (navigator.vibrate) navigator.vibrate(10); }));
+  tabLinks.forEach((l) => l.addEventListener("click", () => {
+    haptic();
+    justTapped = true;
+    tabbar.classList.add("hide");
+    clearTimeout(tapTimer);
+    tapTimer = setTimeout(() => { justTapped = false; syncTabbar(); }, 1200);
+  }));
 }
 
 // magnetic pull on the social pills — same S5 concept from the social-links demo
@@ -593,6 +650,7 @@ function buildGrid(gridEl, list) {
   list.forEach((p) => {
     const t = document.createElement("button");
     t.type = "button"; t.className = "tile";
+    t.dataset.file = p.file;
     t.setAttribute("aria-label", `Open ${p.title}`);
     const tilt = document.createElement("div");
     tilt.className = "tile-tilt";
@@ -609,7 +667,7 @@ function buildGrid(gridEl, list) {
     cap.innerHTML = `<span class="cap-title">${p.title}</span>${p.tag ? `<span class="brand">${p.tag}</span>` : ""}`;
     tilt.appendChild(img);
     t.append(tilt, cap);
-    t.addEventListener("click", () => openViewer(list, list.indexOf(p)));
+    t.addEventListener("click", () => { haptic(); openViewer(list, list.indexOf(p), t); });
     if (canHover) {
       t.addEventListener("mouseenter", () => t.classList.add("tilting"));
       t.addEventListener("mousemove", (e) => {
@@ -736,23 +794,79 @@ function renderViewer(animate) {
   } else apply();
   [1, -1].forEach((d) => { const n = new Image(); n.src = big(vList[(vIndex + d + vList.length) % vList.length]); });
 }
-function step(d) { vIndex = (vIndex + d + vList.length) % vList.length; renderViewer(true); }
-function openViewer(list, i) {
+function step(d) { haptic(6); vIndex = (vIndex + d + vList.length) % vList.length; renderViewer(true); }
+
+/* ---------------- shared-element open/close: the image visibly grows out of the
+   tile you tapped instead of a generic fade-in overlay appearing out of nowhere
+   (the same trick Photos/Instagram use), and shrinks back into it on close. ---------------- */
+let vGridEl = null;
+function containRect(naturalW, naturalH) {
+  const maxW = window.innerWidth * 0.88, maxH = window.innerHeight * 0.8;
+  const w = maxW / maxH > naturalW / naturalH ? maxH * (naturalW / naturalH) : maxW;
+  const h = maxW / maxH > naturalW / naturalH ? maxH : maxW / (naturalW / naturalH);
+  return { left: (window.innerWidth - w) / 2, top: (window.innerHeight - h) / 2, width: w, height: h };
+}
+function deltaTransform(fromRect, toRect) {
+  const sx = fromRect.width / toRect.width, sy = fromRect.height / toRect.height;
+  const tx = fromRect.left + fromRect.width / 2 - (toRect.left + toRect.width / 2);
+  const ty = fromRect.top + fromRect.height / 2 - (toRect.top + toRect.height / 2);
+  return `translate(${tx}px, ${ty}px) scale(${sx}, ${sy})`;
+}
+function findTileFor(p) {
+  if (!vGridEl) return null;
+  return vGridEl.querySelector(`.tile[data-file="${CSS.escape(p.file)}"] img`);
+}
+function openViewer(list, i, originEl) {
   vList = list; vIndex = i; lastFocus = document.activeElement;
+  vGridEl = originEl ? originEl.parentElement : null;
   buildFilmstrip();
   renderViewer(false);
   viewer.hidden = false;
-  requestAnimationFrame(() => viewer.classList.add("open"));
   document.documentElement.style.overflow = "hidden";
   $("#v-close").focus();
+
+  const originImg = originEl && originEl.querySelector("img");
+  if (!reduceMotion && originImg && originImg.naturalWidth) {
+    const fromRect = originImg.getBoundingClientRect();
+    const toRect = containRect(originImg.naturalWidth, originImg.naturalHeight);
+    vImg.classList.add("morphing");
+    vImg.style.transition = "none";
+    vImg.style.transform = deltaTransform(fromRect, toRect);
+    requestAnimationFrame(() => {
+      viewer.classList.add("open");
+      requestAnimationFrame(() => {
+        vImg.style.transition = "transform .45s var(--ease)";
+        vImg.style.transform = "none";
+        setTimeout(() => { vImg.classList.remove("morphing"); vImg.style.transition = ""; }, 460);
+      });
+    });
+  } else {
+    requestAnimationFrame(() => viewer.classList.add("open"));
+  }
 }
 function closeViewer() {
-  viewer.classList.remove("open");
+  const p = vList[vIndex];
+  const targetImg = p && findTileFor(p);
   document.documentElement.style.overflow = "";
-  setTimeout(() => { viewer.hidden = true; }, reduceMotion ? 0 : 320);
   if (lastFocus) lastFocus.focus();
+  if (!reduceMotion && targetImg) {
+    const toRect = targetImg.getBoundingClientRect();
+    const fromRect = vImg.getBoundingClientRect();
+    viewer.classList.remove("open");
+    vImg.classList.add("morphing");
+    vImg.style.transition = "transform .4s var(--ease)";
+    vImg.style.transform = deltaTransform(toRect, fromRect);
+    setTimeout(() => {
+      viewer.hidden = true;
+      vImg.classList.remove("morphing");
+      vImg.style.transition = ""; vImg.style.transform = "";
+    }, 400);
+  } else {
+    viewer.classList.remove("open");
+    setTimeout(() => { viewer.hidden = true; }, reduceMotion ? 0 : 320);
+  }
 }
-$("#v-close").addEventListener("click", closeViewer);
+$("#v-close").addEventListener("click", () => { haptic(); closeViewer(); });
 $("#v-prev").addEventListener("click", () => step(-1));
 $("#v-next").addEventListener("click", () => step(1));
 $("#v-stage").addEventListener("click", (e) => { if (e.target.id === "v-stage") closeViewer(); });
