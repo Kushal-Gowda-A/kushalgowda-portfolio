@@ -448,7 +448,46 @@ $$(".menu-panel-social a").forEach((a) => {
 const io = new IntersectionObserver((entries) => {
   entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
 }, { threshold: 0.15 });
-$$(".reveal-up, .section-divider").forEach((el) => io.observe(el));
+$$(".reveal-up, .section-divider, .about-photos, .about-mobile-photo").forEach((el) => io.observe(el));
+
+/* ---------------- about bio: reveal word-by-word ---------------- */
+$$(".word-wave").forEach((p) => {
+  const src = document.createElement("div");
+  src.innerHTML = p.innerHTML;
+  const wrap = (node) => {
+    const out = [];
+    node.childNodes.forEach((n) => {
+      if (n.nodeType === 3) {
+        n.textContent.split(/(\s+)/).forEach((w) => {
+          if (w.trim() === "") { out.push(document.createTextNode(w)); }
+          else { const s = document.createElement("span"); s.textContent = w; s.className = "wv"; out.push(s); }
+        });
+      } else {
+        const b = document.createElement(n.nodeName);
+        b.className = n.className || "";
+        wrap(n).forEach((c) => b.appendChild(c));
+        out.push(b);
+      }
+    });
+    return out;
+  };
+  p.innerHTML = "";
+  wrap(src).forEach((n) => p.appendChild(n));
+  const words = p.querySelectorAll(".wv, b");
+  words.forEach((w, i) => {
+    w.style.display = "inline-block"; w.style.opacity = "0"; w.style.transform = "translateY(10px)";
+    w.style.transition = `opacity .5s ease ${i * 0.025}s, transform .5s cubic-bezier(.16,1,.3,1) ${i * 0.025}s`;
+  });
+  const wio = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) {
+        words.forEach((w) => { w.style.opacity = "1"; w.style.transform = "none"; });
+        wio.unobserve(e.target);
+      }
+    });
+  }, { threshold: .4 });
+  wio.observe(p);
+});
 
 /* ---------------- uniform grid: every tile the same shape, cropped to fit ---------------- */
 const canHover = window.matchMedia("(hover: hover)").matches;
