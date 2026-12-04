@@ -531,17 +531,18 @@ if (tabbar) {
   // headed, so once the jump lands it should go straight back to hidden
   // instead of peeking — the peek is for confirming where organic scrolling
   // landed you, which a deliberate tap doesn't need.
-  let onFullPage = true, menuOpen = false, lastY = window.scrollY, scrolledDown = false, peeking = false, peekTimer, justTapped = false, tapTimer, atFooter = false;
+  let onFullPage = true, menuOpen = false, lastY = window.scrollY, scrolledDown = false, peeking = false, peekTimer, justTapped = false, tapTimer, atFooter = false, footerPeeking = false, footerPeekTimer;
   function syncTabbar() {
     const scrollingDown = window.scrollY > lastY + 4;
     const scrollingUp = window.scrollY < lastY - 4;
     if (scrollingDown) scrolledDown = true;
     else if (scrollingUp || window.scrollY < 40) scrolledDown = false;
     lastY = window.scrollY;
-    // reaching the true end of the page overrides every other hide reason
-    // except a deliberate tap or the hamburger menu — there's nothing left
-    // to scroll past, so it's a natural place to offer the quick-nav again
-    tabbar.classList.toggle("hide", justTapped || menuOpen || (!atFooter && (onFullPage || (!peeking && scrolledDown))));
+    // reaching the true end of the page is a peek like any other — shown
+    // briefly to confirm the quick-nav is there, not left on screen for as
+    // long as someone happens to be reading the footer
+    const footerShow = atFooter && footerPeeking;
+    tabbar.classList.toggle("hide", justTapped || menuOpen || (!footerShow && (onFullPage || (!peeking && scrolledDown))));
   }
   window.addEventListener("scroll", syncTabbar, { passive: true });
 
@@ -582,7 +583,15 @@ if (tabbar) {
         atFooter = en.isIntersecting;
         // sits just above the footer rather than over it, whatever its height is
         tabbar.style.bottom = atFooter ? `${footerEl.getBoundingClientRect().height + 16}px` : "";
-        syncTabbar();
+        clearTimeout(footerPeekTimer);
+        if (atFooter) {
+          footerPeeking = true;
+          syncTabbar();
+          footerPeekTimer = setTimeout(() => { footerPeeking = false; syncTabbar(); }, 2000);
+        } else {
+          footerPeeking = false;
+          syncTabbar();
+        }
       }),
       { threshold: 0.95 }
     );
@@ -619,7 +628,16 @@ $$(".menu-panel-social a").forEach((a) => {
 const io = new IntersectionObserver((entries) => {
   entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
 }, { threshold: 0.15 });
-$$(".reveal-up, .section-divider, .about-photos, .about-mobile-photo").forEach((el) => io.observe(el));
+$$(".reveal-up, .section-divider, .about-photos").forEach((el) => io.observe(el));
+
+// About's mobile photo develops in every time it's scrolled into view, not just the
+// first — unlike the reveals above, which read as "done" once and shouldn't repeat,
+// this is a deliberate effect (demoed as combo "18") that's the point of the section
+// each time you return to it, so the class is removed on exit instead of unobserving.
+const aboutPhotoIo = new IntersectionObserver((entries) => {
+  entries.forEach((en) => en.target.classList.toggle("in", en.isIntersecting));
+}, { threshold: 0.15 });
+$$(".about-mobile-photo").forEach((el) => aboutPhotoIo.observe(el));
 
 /* ---------------- about bio: reveal word-by-word ---------------- */
 $$(".word-wave").forEach((p) => {
@@ -846,19 +864,21 @@ function openViewer(list, i, originEl) {
   if (!reduceMotion && originImg && originImg.naturalWidth) {
     const fromRect = originImg.getBoundingClientRect();
     const toRect = containRect(originImg.naturalWidth, originImg.naturalHeight);
+    viewer.classList.add("open");
     vImg.classList.add("morphing");
     vImg.style.transition = "none";
     vImg.style.transform = deltaTransform(fromRect, toRect);
-    requestAnimationFrame(() => {
-      viewer.classList.add("open");
-      requestAnimationFrame(() => {
-        vImg.style.transition = "transform .45s var(--ease)";
-        vImg.style.transform = "none";
-        setTimeout(() => { vImg.classList.remove("morphing"); vImg.style.transition = ""; }, 460);
-      });
-    });
+    // a double rAF (wait-then-wait-again) to get past the "none" transition was
+    // unreliable on real mobile browsers — it sometimes snapped straight to the
+    // end state with no visible motion at all. Forcing a synchronous reflow right
+    // here is the standard, dependable way to make the browser actually commit
+    // the starting transform before the animated one is allowed to take over.
+    void vImg.offsetWidth;
+    vImg.style.transition = "transform .45s var(--ease)";
+    vImg.style.transform = "none";
+    setTimeout(() => { vImg.classList.remove("morphing"); vImg.style.transition = ""; }, 460);
   } else {
-    requestAnimationFrame(() => viewer.classList.add("open"));
+    viewer.classList.add("open");
   }
 }
 function closeViewer() {
