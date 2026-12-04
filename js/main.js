@@ -642,16 +642,18 @@ $$(".menu-panel-social a").forEach((a) => {
 const io = new IntersectionObserver((entries) => {
   entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
 }, { threshold: 0.15 });
-$$(".reveal-up, .section-divider, .about-photos").forEach((el) => io.observe(el));
+$$(".reveal-up, .section-divider").forEach((el) => io.observe(el));
 
-// About's mobile photo develops in every time it's scrolled into view, not just the
+// About's photo develops in every time it's scrolled into view, not just the
 // first — unlike the reveals above, which read as "done" once and shouldn't repeat,
-// this is a deliberate effect (demoed as combo "18") that's the point of the section
-// each time you return to it, so the class is removed on exit instead of unobserving.
+// this is a deliberate effect (demoed as combo "18" on mobile, "31" on desktop) that's
+// the point of the section each time you return to it, so the class is removed on
+// exit instead of unobserving. Covers both the mobile develop-in photo and the
+// desktop stacked ghost/front composition.
 const aboutPhotoIo = new IntersectionObserver((entries) => {
   entries.forEach((en) => en.target.classList.toggle("in", en.isIntersecting));
 }, { threshold: 0.15 });
-$$(".about-mobile-photo").forEach((el) => aboutPhotoIo.observe(el));
+$$(".about-mobile-photo, .about-photos").forEach((el) => aboutPhotoIo.observe(el));
 
 /* ---------------- about bio: reveal word-by-word ---------------- */
 $$(".word-wave").forEach((p) => {
