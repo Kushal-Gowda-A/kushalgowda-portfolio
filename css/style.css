@@ -96,6 +96,13 @@ button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; 
   width:min(60vw, 230px); opacity:0; transform:scale(.25);
   transition:opacity .5s cubic-bezier(.34,1.56,.64,1), transform .6s cubic-bezier(.34,1.56,.64,1);
 }
+@media (max-width:640px){
+  /* 230px on a 390-430px phone reads small with nothing else competing for
+     attention — bigger here, and the boot steps run faster in JS too (see
+     main.js), since a phone visit shouldn't feel like it's waiting longer
+     than a desktop one for the same sequence. */
+  #boot{ width:min(78vw, 280px); }
+}
 #boot.enter{ opacity:1; transform:scale(1); }
 #boot-net{ width:100%; height:auto; margin-bottom:26px; overflow:visible; }
 .bn-node{ fill:var(--line); transition:fill .4s var(--ease), filter .4s var(--ease), r .3s var(--ease); }
@@ -256,6 +263,37 @@ button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; 
 
 #progress{ position:fixed; top:0; left:0; right:0; height:2px; z-index:600; background:transparent; }
 #progress-bar{ height:100%; width:0%; background:var(--accent); transition:width .08s linear; }
+
+/* thumb-zone quick-nav — the hamburger trigger sits top-right, far from where
+   a thumb actually rests on a phone; this adds a reachable shortcut to the
+   four sections without replacing the fuller hamburger menu (which still
+   carries the social links). Desktop keeps the top nav only. */
+.mobile-tabbar{ display:none; }
+@media (max-width:640px){
+  .mobile-tabbar{
+    display:flex; position:fixed; left:50%; bottom:28px; transform:translateX(-50%); z-index:850;
+    gap:4px; background:rgba(9,9,10,.6); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    border:1px solid var(--line); border-radius:999px; padding:6px;
+    transition:opacity .3s var(--ease), transform .3s var(--ease);
+  }
+  /* 16px sat close enough to the home-indicator bar on a notched iPhone to
+     risk touching it; env(safe-area-inset-bottom) would be the precise fix,
+     but that needs viewport-fit=cover site-wide, which would also resize
+     every 100vh/100svh full-page section (About, Contact) against the raw
+     screen instead of the safe area — out of scope for one component, so
+     this is a generous static clearance instead. */
+  .mobile-tabbar.hide{ opacity:0; transform:translateX(-50%) translateY(16px); pointer-events:none; }
+  .tab-indicator{
+    position:absolute; top:6px; bottom:6px; left:6px; width:46px; border-radius:999px;
+    background:var(--accent); z-index:0; transition:transform .4s var(--spring);
+  }
+  .mobile-tabbar a{
+    position:relative; z-index:1; width:46px; height:46px; display:flex; align-items:center; justify-content:center;
+    border-radius:999px; color:var(--text-dim); transition:color .25s var(--ease);
+  }
+  .mobile-tabbar a svg{ width:20px; height:20px; }
+  .mobile-tabbar a.active{ color:#fff; }
+}
 
 /* ---------------- hero ---------------- */
 #hero{

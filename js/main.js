@@ -106,7 +106,7 @@ function onPreloaderMove(e) {
 }
 window.addEventListener("mousemove", onPreloaderMove);
 
-const BOOT_STEP = reduceMotion ? 0 : 150;
+const BOOT_STEP = reduceMotion ? 0 : (window.matchMedia("(max-width:640px)").matches ? 110 : 150);
 function runBoot(i) {
   if (i >= bnNodes.length) {
     setTimeout(() => {
@@ -319,6 +319,39 @@ if (heroSection && heroParallax && !isMobileHero && window.matchMedia("(hover: h
   });
 }
 
+/* ---------------- hero: device-tilt parallax (mobile has no mouse to parallax against) ----------------
+   same transform math as the mouse version above, fed by the gyroscope instead of the cursor.
+   Calibrates off whatever angle the phone is held at on the first reading, so picking the
+   phone up at a natural angle doesn't start the photo already offset — only the tilt relative
+   to that baseline moves it. */
+if (heroSection && heroParallax && isMobileHero && window.DeviceOrientationEvent) {
+  let tiltBaseline = null, tiltActive = false;
+  function onTilt(e) {
+    if (e.gamma === null || e.beta === null) return;
+    if (!tiltBaseline) { tiltBaseline = { g: e.gamma, b: e.beta }; return; }
+    const fx = Math.max(-1, Math.min(1, (e.gamma - tiltBaseline.g) / 22));
+    const fy = Math.max(-1, Math.min(1, (e.beta - tiltBaseline.b) / 22));
+    heroParallax.style.transform = `translateX(calc(-50% + ${fx * -8}px)) translateY(${fy * -5}px)`;
+    if (heroCycle) heroCycle.style.transform = `translate(calc(-50% + ${fx * 16}px), calc(-50% + ${fy * 10}px))`;
+  }
+  function startTilt() {
+    if (tiltActive) return;
+    tiltActive = true;
+    window.addEventListener("deviceorientation", onTilt);
+  }
+  if (typeof DeviceOrientationEvent.requestPermission === "function") {
+    // iOS only grants this from inside a user gesture, and the hero has none on load —
+    // ask on the visitor's first tap anywhere, once, instead of never getting to ask at all.
+    const grant = () => {
+      DeviceOrientationEvent.requestPermission().then((r) => { if (r === "granted") startTilt(); }).catch(() => {});
+      window.removeEventListener("touchend", grant);
+    };
+    window.addEventListener("touchend", grant, { once: true });
+  } else {
+    startTilt();
+  }
+}
+
 /* hero text fades out as you scroll past it, instead of just being cut off mid-scroll —
    the name/bio/eyebrow dissolve before the halfway point where the photo itself would
    otherwise be left awkwardly cropped by the viewport */
@@ -431,6 +464,70 @@ if (menuTrigger) {
   menuTrigger.addEventListener("click", () => toggleMenu());
   menuScrim.addEventListener("click", () => toggleMenu(false));
   $$(".menu-panel a").forEach((a) => a.addEventListener("click", () => toggleMenu(false)));
+}
+
+/* ---------------- mobile thumb-zone quick-nav ---------------- */
+const tabbar = $("#mobile-tabbar");
+if (tabbar) {
+  const tabLinks = $$("a", tabbar);
+  const tabIndicator = $("#tab-indicator");
+  const tabSections = ["work", "tech", "about", "contact"].map((id) => $("#" + id)).filter(Boolean);
+
+  function moveIndicator(link) {
+    if (!tabIndicator || !link) return;
+    tabIndicator.style.transform = `translateX(${link.offsetLeft - tabLinks[0].offsetLeft}px)`;
+  }
+
+  // Permanently floating over content, it kept landing on top of a photo's
+  // caption or a section's own text — there's nowhere fixed to pin it that
+  // never collides with something underneath. Auto-hiding it (shown only
+  // near the top of a scroll pause, or scrolling up to go find it) means it's
+  // only ever on screen when the page is still, not fighting live content.
+  // Arriving at a new section is the one exception: it's forced back on
+  // screen briefly so the indicator's slide into place is actually seen,
+  // then left to the scroll-direction rule again.
+  let onHero = true, menuOpen = false, lastY = window.scrollY, scrolledDown = false, peeking = false, peekTimer;
+  function syncTabbar() {
+    const scrollingDown = window.scrollY > lastY + 4;
+    const scrollingUp = window.scrollY < lastY - 4;
+    if (scrollingDown) scrolledDown = true;
+    else if (scrollingUp || window.scrollY < 40) scrolledDown = false;
+    lastY = window.scrollY;
+    tabbar.classList.toggle("hide", !peeking && (onHero || menuOpen || scrolledDown));
+  }
+  window.addEventListener("scroll", syncTabbar, { passive: true });
+
+  const tabIo = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        const id = en.target.id;
+        const link = tabLinks.find((l) => l.dataset.tab === id);
+        tabLinks.forEach((l) => l.classList.toggle("active", l === link));
+        moveIndicator(link);
+        peeking = true;
+        syncTabbar();
+        clearTimeout(peekTimer);
+        peekTimer = setTimeout(() => { peeking = false; syncTabbar(); }, 1100);
+      });
+    },
+    { rootMargin: "-40% 0px -40% 0px" }
+  );
+  tabSections.forEach((s) => tabIo.observe(s));
+
+  const heroIo = new IntersectionObserver(
+    (entries) => entries.forEach((en) => { onHero = en.isIntersecting; syncTabbar(); }),
+    { threshold: 0.5 }
+  );
+  if (heroSection) heroIo.observe(heroSection);
+  if (menuTrigger) {
+    const obs = new MutationObserver(() => { menuOpen = menuPanel.classList.contains("open"); syncTabbar(); });
+    obs.observe(menuPanel, { attributes: true, attributeFilter: ["class"] });
+  }
+
+  // a tap-feel cue — this is the one spot on the site styled like a native
+  // app's tab bar, so it's the one spot that gets a native-style haptic tick
+  tabLinks.forEach((l) => l.addEventListener("click", () => { if (navigator.vibrate) navigator.vibrate(10); }));
 }
 
 // magnetic pull on the social pills — same S5 concept from the social-links demo
