@@ -531,14 +531,17 @@ if (tabbar) {
   // headed, so once the jump lands it should go straight back to hidden
   // instead of peeking — the peek is for confirming where organic scrolling
   // landed you, which a deliberate tap doesn't need.
-  let onFullPage = true, menuOpen = false, lastY = window.scrollY, scrolledDown = false, peeking = false, peekTimer, justTapped = false, tapTimer;
+  let onFullPage = true, menuOpen = false, lastY = window.scrollY, scrolledDown = false, peeking = false, peekTimer, justTapped = false, tapTimer, atFooter = false;
   function syncTabbar() {
     const scrollingDown = window.scrollY > lastY + 4;
     const scrollingUp = window.scrollY < lastY - 4;
     if (scrollingDown) scrolledDown = true;
     else if (scrollingUp || window.scrollY < 40) scrolledDown = false;
     lastY = window.scrollY;
-    tabbar.classList.toggle("hide", justTapped || onFullPage || (!peeking && (menuOpen || scrolledDown)));
+    // reaching the true end of the page overrides every other hide reason
+    // except a deliberate tap or the hamburger menu — there's nothing left
+    // to scroll past, so it's a natural place to offer the quick-nav again
+    tabbar.classList.toggle("hide", justTapped || menuOpen || (!atFooter && (onFullPage || (!peeking && scrolledDown))));
   }
   window.addEventListener("scroll", syncTabbar, { passive: true });
 
@@ -571,6 +574,20 @@ if (tabbar) {
     { threshold: 0.5 }
   );
   [heroSection, $("#about"), $("#contact")].filter(Boolean).forEach((s) => fullPageIo.observe(s));
+
+  const footerEl = $("footer");
+  if (footerEl) {
+    const footerIo = new IntersectionObserver(
+      (entries) => entries.forEach((en) => {
+        atFooter = en.isIntersecting;
+        // sits just above the footer rather than over it, whatever its height is
+        tabbar.style.bottom = atFooter ? `${footerEl.getBoundingClientRect().height + 16}px` : "";
+        syncTabbar();
+      }),
+      { threshold: 0.95 }
+    );
+    footerIo.observe(footerEl);
+  }
   if (menuTrigger) {
     const obs = new MutationObserver(() => { menuOpen = menuPanel.classList.contains("open"); syncTabbar(); });
     obs.observe(menuPanel, { attributes: true, attributeFilter: ["class"] });
