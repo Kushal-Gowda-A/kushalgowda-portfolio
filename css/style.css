@@ -666,8 +666,16 @@ button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; 
      on top of this split), but the extra reserved up top is exactly what
      the footer's height quietly removes, leaving both gaps equal once it
      does. */
+  /* dvh recomputes live as the mobile browser's address bar shows or hides —
+     exactly what About above deliberately avoids with svh instead (see its
+     own comment). Since this is About's immediate neighbour, dvh here was
+     resizing Contact in real time right as the user scrolled across that
+     boundary, which read as a stutter at the handoff. svh matches About and
+     is stable through the scroll; the cost is a sliver of extra room if the
+     bar is hidden by the time the page is truly at rest, far less visible
+     than a reflow mid-scroll. */
   #contact{
-    min-height:100vh; min-height:100dvh; box-sizing:border-box;
+    min-height:100vh; min-height:100svh; box-sizing:border-box;
     padding:165px clamp(20px,6vw,28px) 27px;
     display:flex; flex-direction:column; align-items:center; justify-content:center;
     border-top:1px solid var(--line); position:relative; overflow:hidden;
