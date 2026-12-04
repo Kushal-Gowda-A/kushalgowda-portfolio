@@ -332,8 +332,11 @@ button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; 
 .eyebrow span{ display:inline-block; }
 .hero-eyebrow{
   position:absolute; z-index:4; top:clamp(90px,10vh,110px); right:clamp(20px,6%,56px);
-  font-size:11px; letter-spacing:.2em; margin:0;
+  text-align:right; font-family:var(--display); font-weight:700;
+  font-size:clamp(17px,1.7vw,20px); line-height:1.25; letter-spacing:.01em; color:var(--text);
 }
+.hero-eyebrow .dim{ color:var(--text-dim); }
+.hero-eyebrow .accent{ color:var(--accent); }
 /* mobile-only identity line — bigger, stacked, fills the space above the photo instead of
    one small dotted sentence; hidden on desktop, where .hero-eyebrow above is used instead */
 .hero-eyebrow-mobile{
