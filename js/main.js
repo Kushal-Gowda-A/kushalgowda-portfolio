@@ -147,16 +147,25 @@ const isMobileHero = window.matchMedia("(max-width:760px)").matches;
 
 /* ---------------- scroll haptic ticks ----------------
    a short tick every fixed distance scrolled, like the detents on a
-   mechanical wheel — not tied to sections, so it's felt continuously
-   through the whole page, not just at a few boundaries. Android Chrome
-   only; iOS Safari has no Vibration API at all, so this silently does
-   nothing there rather than ever feeling broken. */
+   mechanical wheel. Tied to touchmove rather than the generic "scroll"
+   event on purpose — the Vibration API only reliably fires inside an
+   active user gesture, and a 'scroll' event (especially the tail end of
+   an inertial/momentum scroll after the finger has already lifted) often
+   doesn't count as one, so vibrate() got silently dropped most of the
+   time and only ever seemed to work right after a tap elsewhere had just
+   established a gesture. touchmove fires while the finger is still down,
+   which is a real, current gesture every time. Android Chrome only — iOS
+   Safari has no Vibration API at all, so this silently does nothing
+   there rather than ever feeling broken. */
 if (isMobileHero && navigator.vibrate) {
-  let lastTickY = window.scrollY;
-  const TICK_DISTANCE = 260;
-  window.addEventListener("scroll", () => {
-    if (Math.abs(window.scrollY - lastTickY) >= TICK_DISTANCE) {
-      lastTickY = window.scrollY;
+  let lastTickY = null;
+  const TICK_DISTANCE = 70;
+  document.addEventListener("touchstart", (e) => { lastTickY = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener("touchmove", (e) => {
+    const y = e.touches[0].clientY;
+    if (lastTickY === null) { lastTickY = y; return; }
+    if (Math.abs(y - lastTickY) >= TICK_DISTANCE) {
+      lastTickY = y;
       haptic(4);
     }
   }, { passive: true });
@@ -758,11 +767,18 @@ if (tabbar) {
     const targetEl = $("#" + link.dataset.tab);
     if (!targetEl) return;
     targetEl.scrollIntoView({ behavior: "smooth" });
-    clearTimeout(navigateToTab._settle);
-    navigateToTab._settle = setTimeout(() => {
-      const top = targetEl.getBoundingClientRect().top;
-      if (Math.abs(top) > 2) window.scrollBy(0, top);
-    }, 650);
+    // checked more than once, instantly rather than smoothly — a single
+    // check risked firing before the toolbar had actually finished
+    // reappearing (correcting too early, then drifting again right after),
+    // and an "auto" corrective scroll inherits the site's smooth-scroll
+    // default, which is a second slow animation stacked on the first.
+    navigateToTab._timers?.forEach(clearTimeout);
+    navigateToTab._timers = [500, 900, 1400].map((delay) =>
+      setTimeout(() => {
+        const top = targetEl.getBoundingClientRect().top;
+        if (Math.abs(top) > 2) window.scrollTo({ top: window.scrollY + top, behavior: "instant" });
+      }, delay)
+    );
   }
 
   // a tap-feel cue — this is the one spot on the site styled like a native
