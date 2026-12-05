@@ -32,7 +32,13 @@
   --spring: cubic-bezier(.34,1.56,.64,1);
 }
 
-*{ margin:0; padding:0; box-sizing:border-box; }
+/* the phone browser's own gray tap-highlight ignores rounded corners and
+   shows as a square flash behind round buttons (worst on the tab bar's
+   circular icons) or any non-<a>/<button> tap target like the filmstrip
+   thumbnails; every custom tap effect on the site replaces it, so it's
+   turned off on every element instead of chasing it one class at a time.
+   No effect on desktop, which never shows this highlight anyway. */
+*{ margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 html{ scroll-behavior:smooth; background:var(--bg); }
 /* native CSS scroll-snap fought trackpad momentum scrolling and felt glitchy — replaced
    with a controlled JS settle-after-you-stop-scrolling nudge, see main.js */
