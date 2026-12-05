@@ -14,7 +14,10 @@
 <body>
 
 <div id="grain"></div>
-<div id="cursor"><span id="cursor-dot"></span><span id="cursor-ring"><span id="cursor-label">View</span></span></div>
+<div id="cursor">
+  <span class="cursor-trail"></span><span class="cursor-trail"></span><span class="cursor-trail"></span><span class="cursor-trail"></span>
+  <span id="cursor-dot"></span><span id="cursor-ring"><span id="cursor-label">View</span></span>
+</div>
 
 <div id="preloader">
   <div id="boot">
@@ -123,9 +126,13 @@
       </h1>
       <p class="hero-tag reveal-line"><span>CAPTURE &middot; BUILD &middot; EXPLORE</span></p>
     </div>
+    <canvas id="hero-arcs" aria-hidden="true"></canvas>
     <div class="hero-bio hero-reveal-up">
       <div class="hero-quote" aria-hidden="true">&rdquo;</div>
-      <p>Half my work is chasing light. The other half is chasing what&rsquo;s next in tech.<br>Same eye, same camera.</p>
+      <div class="hero-bio-text" id="hero-bio-text">
+        <p>Half my work is chasing light. The other half is chasing what&rsquo;s next in tech.<br>Same eye, same camera.</p>
+        <p class="hero-bio-glow" aria-hidden="true">Half my work is chasing light. The other half is chasing what&rsquo;s next in tech.<br>Same eye, same camera.</p>
+      </div>
     </div>
   </section>
 

@@ -144,6 +144,24 @@ function runHeroReveal() {
 /* ---------------- hero: cycling word behind the photo ---------------- */
 const heroCycle = $("#hero-cycle");
 const isMobileHero = window.matchMedia("(max-width:760px)").matches;
+
+/* ---------------- scroll haptic ticks ----------------
+   a short tick every fixed distance scrolled, like the detents on a
+   mechanical wheel — not tied to sections, so it's felt continuously
+   through the whole page, not just at a few boundaries. Android Chrome
+   only; iOS Safari has no Vibration API at all, so this silently does
+   nothing there rather than ever feeling broken. */
+if (isMobileHero && navigator.vibrate) {
+  let lastTickY = window.scrollY;
+  const TICK_DISTANCE = 260;
+  window.addEventListener("scroll", () => {
+    if (Math.abs(window.scrollY - lastTickY) >= TICK_DISTANCE) {
+      lastTickY = window.scrollY;
+      haptic(4);
+    }
+  }, { passive: true });
+}
+
 const heroDots = $$(".hero-dot");
 function markActiveDot(i) {
   heroDots.forEach((d, idx) => d.classList.toggle("active", idx === i % heroDots.length));
@@ -305,9 +323,10 @@ const heroParallax = $("#hero-parallax");
 // photo transform is composed from two independent sources (pointer/tilt translate,
 // scroll-velocity skew below) in one place, so neither ever stomps the other's inline
 // style — the same two-writers-one-property bug this project keeps running into.
-let heroPX = 0, heroPY = 0, heroSkew = 0;
+let heroPX = 0, heroPY = 0, heroSkew = 0, heroRX = 0, heroRY = 0;
 function applyHeroTransform() {
-  heroParallax.style.transform = `translateX(calc(-50% + ${heroPX}px)) translateY(${heroPY}px) skewY(${heroSkew}deg)`;
+  heroParallax.style.transform =
+    `translateX(calc(-50% + ${heroPX}px)) translateY(${heroPY}px) skewY(${heroSkew}deg) rotateX(${heroRX}deg) rotateY(${heroRY}deg)`;
 }
 
 // gated on hover-capability alone, this also fired on a mobile-width viewport being
@@ -315,19 +334,95 @@ function applyHeroTransform() {
 // the cycling word's own transform outright, yanking it off its calibrated anchor on
 // every mousemove. A real phone never has hover, so isMobileHero being true here only
 // ever happens in that mouse-on-narrow-viewport case — skip the whole effect then too.
+const heroBioText = $("#hero-bio-text");
+
+/* ---------------- hero: electric field of nodes around the bio quote ----------------
+   a few faint nodes scattered just outside the text; jagged arcs crackle from the
+   cursor to whichever ones it's close to. Sits behind the text (z-index 3 vs 4) so
+   it reads as ambient spark activity around the words, never over them. */
+const heroArcsCanvas = $("#hero-arcs");
+let heroArcsMx = -999, heroArcsMy = -999, heroArcsNodes = [];
+function sizeHeroArcsCanvas() {
+  if (!heroArcsCanvas || !heroBioText || !heroSection) return;
+  const bioRect = heroBioText.getBoundingClientRect();
+  const heroRect = heroSection.getBoundingClientRect();
+  const pad = 60;
+  const width = bioRect.width + pad * 2, height = bioRect.height + pad * 2;
+  heroArcsCanvas.style.left = (bioRect.left - heroRect.left - pad) + "px";
+  heroArcsCanvas.style.top = (bioRect.top - heroRect.top - pad) + "px";
+  heroArcsCanvas.width = width; heroArcsCanvas.height = height;
+  heroArcsCanvas.style.width = width + "px"; heroArcsCanvas.style.height = height + "px";
+  heroArcsNodes = [];
+  const rx = width / 2, ry = height / 2;
+  for (let i = 0; i < 7; i++) {
+    const angle = (i / 7) * Math.PI * 2 + Math.random() * 0.5;
+    heroArcsNodes.push({
+      x: rx + Math.cos(angle) * rx * (0.78 + Math.random() * 0.18),
+      y: ry + Math.sin(angle) * ry * (0.78 + Math.random() * 0.18),
+    });
+  }
+}
+function jaggedArcPath(x1, y1, x2, y2) {
+  const segs = 7; const p = new Path2D(); p.moveTo(x1, y1);
+  for (let i = 1; i < segs; i++) {
+    const t = i / segs;
+    p.lineTo(x1 + (x2 - x1) * t + (Math.random() - 0.5) * 10, y1 + (y2 - y1) * t + (Math.random() - 0.5) * 10);
+  }
+  p.lineTo(x2, y2);
+  return p;
+}
+if (heroArcsCanvas && heroBioText && !isMobileHero && window.matchMedia("(hover: hover)").matches && !reduceMotion) {
+  sizeHeroArcsCanvas();
+  window.addEventListener("resize", sizeHeroArcsCanvas);
+  const actx = heroArcsCanvas.getContext("2d");
+  (function arcsLoop() {
+    actx.clearRect(0, 0, heroArcsCanvas.width, heroArcsCanvas.height);
+    if (heroArcsMx > -500) {
+      heroArcsNodes.forEach((n) => {
+        actx.beginPath(); actx.arc(n.x, n.y, 2, 0, Math.PI * 2);
+        actx.fillStyle = "rgba(232,67,44,.5)"; actx.fill();
+        const dist = Math.hypot(n.x - heroArcsMx, n.y - heroArcsMy);
+        if (dist < 90 && Math.random() > 0.3) {
+          actx.strokeStyle = `rgba(255,${(180 + Math.random() * 60) | 0},150,${0.5 + Math.random() * 0.5})`;
+          actx.lineWidth = 1 + Math.random();
+          actx.shadowColor = "#e8432c"; actx.shadowBlur = 8;
+          actx.stroke(jaggedArcPath(heroArcsMx, heroArcsMy, n.x, n.y));
+          actx.shadowBlur = 0;
+        }
+      });
+    }
+    requestAnimationFrame(arcsLoop);
+  })();
+}
+
 if (heroSection && heroParallax && !isMobileHero && window.matchMedia("(hover: hover)").matches) {
   heroSection.addEventListener("mousemove", (e) => {
     const r = heroSection.getBoundingClientRect();
     const fx = (e.clientX - r.left) / r.width - 0.5;
     const fy = (e.clientY - r.top) / r.height - 0.5;
     heroPX = fx * -10; heroPY = fy * -6;
+    // same cursor data additionally tilts the photo in 3D (perspective is on
+    // #hero) instead of just sliding it flat — a real depth cue, not just a
+    // shift, since this is the hero's single most prominent element
+    heroRY = fx * 10; heroRX = fy * -8;
     applyHeroTransform();
     if (heroCycle) heroCycle.style.transform = `translate(calc(-50% + ${fx * 22}px), calc(-50% + ${fy * 14}px))`;
+    if (heroBioText) {
+      const br = heroBioText.getBoundingClientRect();
+      heroBioText.style.setProperty("--mx", e.clientX - br.left + "px");
+      heroBioText.style.setProperty("--my", e.clientY - br.top + "px");
+    }
+    if (heroArcsCanvas) {
+      const ar = heroArcsCanvas.getBoundingClientRect();
+      heroArcsMx = e.clientX - ar.left; heroArcsMy = e.clientY - ar.top;
+    }
   });
   heroSection.addEventListener("mouseleave", () => {
-    heroPX = 0; heroPY = 0;
+    heroPX = 0; heroPY = 0; heroRX = 0; heroRY = 0;
     applyHeroTransform();
     if (heroCycle) heroCycle.style.transform = "translate(-50%,-50%)";
+    if (heroBioText) { heroBioText.style.setProperty("--mx", "-999px"); heroBioText.style.setProperty("--my", "-999px"); }
+    heroArcsMx = -999; heroArcsMy = -999;
   });
 }
 
@@ -431,13 +526,26 @@ window.addEventListener("mousemove", (e) => {
   mx = e.clientX; my = e.clientY;
   cDot.style.transform = `translate(${mx}px,${my}px) translate(-50%,-50%)`;
 });
+const cTrail = $$(".cursor-trail");
+const trailPos = cTrail.map(() => ({ x: mx, y: my }));
 (function loop() {
   rx += (mx - rx) * 0.18; ry += (my - ry) * 0.18;
   cRing.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%)`;
+  // each dot chases the one ahead of it, not the cursor directly — that's
+  // what gives a comet tail its taper instead of every dot bunching at the
+  // same lagged spot
+  let leadX = mx, leadY = my;
+  trailPos.forEach((p, i) => {
+    p.x += (leadX - p.x) * 0.35; p.y += (leadY - p.y) * 0.35;
+    cTrail[i].style.transform = `translate(${p.x}px,${p.y}px)`;
+    cTrail[i].style.opacity = cursor.classList.contains("in-hero") ? String(0.5 - i * 0.11) : "0";
+    leadX = p.x; leadY = p.y;
+  });
   requestAnimationFrame(loop);
 })();
 cursor.classList.add("hide");
 document.addEventListener("mouseover", (e) => {
+  cursor.classList.toggle("in-hero", !!e.target.closest("#hero"));
   cursor.classList.toggle("hover", !!e.target.closest("[data-hover], .tile, button, a"));
   cursor.classList.toggle("tile-hover", !!e.target.closest(".tile"));
 });
@@ -693,6 +801,47 @@ $$(".word-wave").forEach((p) => {
   }, { threshold: .4 });
   wio.observe(p);
 });
+
+/* ---------------- hero name: magnetic letters ----------------
+   each letter nudges up and scales slightly as the cursor passes near it,
+   decaying with distance — on the parent .focus span, not these new letter
+   spans, so it never fights the entrance blur-in transition already there. */
+if (!isMobileHero && window.matchMedia("(hover: hover)").matches) {
+  $$(".hero-name .focus").forEach((el) => {
+    const src = document.createElement("div");
+    src.innerHTML = el.innerHTML;
+    const wrapLetters = (node) => {
+      const out = [];
+      node.childNodes.forEach((n) => {
+        if (n.nodeType === 3) {
+          [...n.textContent].forEach((ch) => {
+            if (ch.trim() === "") { out.push(document.createTextNode(ch)); }
+            else { const s = document.createElement("span"); s.textContent = ch; s.className = "letter"; out.push(s); }
+          });
+        } else {
+          const b = document.createElement(n.nodeName);
+          b.className = n.className || "";
+          wrapLetters(n).forEach((c) => b.appendChild(c));
+          out.push(b);
+        }
+      });
+      return out;
+    };
+    el.innerHTML = "";
+    wrapLetters(src).forEach((n) => el.appendChild(n));
+  });
+  const letters = $$(".hero-name .letter");
+  if (letters.length) {
+    document.addEventListener("mousemove", (e) => {
+      letters.forEach((l) => {
+        const r = l.getBoundingClientRect();
+        const dist = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+        const pull = Math.max(0, 1 - dist / 130);
+        l.style.transform = pull > 0 ? `translateY(${-pull * 10}px) scale(${1 + pull * 0.18})` : "none";
+      });
+    });
+  }
+}
 
 /* ---------------- uniform grid: every tile the same shape, cropped to fit ---------------- */
 const canHover = window.matchMedia("(hover: hover)").matches;
