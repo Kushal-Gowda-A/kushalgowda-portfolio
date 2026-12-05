@@ -302,7 +302,15 @@ button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; 
   .mobile-tabbar.hide{ opacity:0; transform:translateX(-50%) translateY(16px); pointer-events:none; }
   .tab-indicator{
     position:absolute; top:6px; bottom:6px; left:6px; width:46px; border-radius:999px;
-    background:var(--accent); z-index:0; transition:transform .4s var(--spring);
+    background:var(--accent); z-index:0;
+  }
+  /* comet trail: a fading, shrinking copy left behind at the indicator's old
+     spot every time it moves — the "liquid stretch" of the indicator itself
+     is driven by left/width transitions set inline in JS (moveIndicator),
+     since the stretch amount depends on the travel distance each time. */
+  .tab-trail-ghost{
+    position:absolute; top:6px; bottom:6px; border-radius:999px; z-index:0;
+    opacity:.5; pointer-events:none; transition:opacity .4s ease, transform .4s ease;
   }
   .mobile-tabbar a{
     position:relative; z-index:1; width:46px; height:46px; display:flex; align-items:center; justify-content:center;

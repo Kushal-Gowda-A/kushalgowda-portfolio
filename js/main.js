@@ -619,9 +619,46 @@ if (tabbar) {
   const tabIndicator = $("#tab-indicator");
   const tabSections = ["work", "tech", "about", "contact"].map((id) => $("#" + id)).filter(Boolean);
 
+  let indicatorReady = false;
   function moveIndicator(link) {
     if (!tabIndicator || !link) return;
-    tabIndicator.style.transform = `translateX(${link.offsetLeft - tabLinks[0].offsetLeft}px)`;
+    const baseLeft = tabLinks[0].offsetLeft;
+    const toLeft = link.offsetLeft - baseLeft + 6;
+
+    if (!indicatorReady) {
+      indicatorReady = true;
+      tabIndicator.style.left = toLeft + "px";
+      return;
+    }
+
+    const fromLeft = tabIndicator.offsetLeft;
+    const fromWidth = tabIndicator.offsetWidth;
+    if (fromLeft === toLeft) return;
+
+    // comet trail: a fading, shrinking ghost left at the old spot
+    const ghost = document.createElement("div");
+    ghost.className = "tab-trail-ghost";
+    ghost.style.left = fromLeft + "px";
+    ghost.style.width = fromWidth + "px";
+    ghost.style.background = getComputedStyle(tabIndicator).backgroundColor;
+    tabIndicator.insertAdjacentElement("beforebegin", ghost);
+    requestAnimationFrame(() => { ghost.style.opacity = "0"; ghost.style.transform = "scale(.4)"; });
+    setTimeout(() => ghost.remove(), 420);
+
+    // liquid stretch: the indicator spans from old to new position first,
+    // like it's being pulled, then contracts back to a round pill once it
+    // arrives — a real shape change, not just a slide
+    const stretchLeft = Math.min(fromLeft, toLeft);
+    const stretchWidth = Math.abs(toLeft - fromLeft) + 46;
+    tabIndicator.style.transition = "left .16s ease-out, width .16s ease-out";
+    tabIndicator.style.left = stretchLeft + "px";
+    tabIndicator.style.width = stretchWidth + "px";
+    clearTimeout(tabIndicator._settleTimer);
+    tabIndicator._settleTimer = setTimeout(() => {
+      tabIndicator.style.transition = "left .22s var(--spring), width .22s var(--spring)";
+      tabIndicator.style.left = toLeft + "px";
+      tabIndicator.style.width = "46px";
+    }, 160);
   }
 
   // Permanently floating over content, it kept landing on top of a photo's
@@ -710,11 +747,30 @@ if (tabbar) {
     obs.observe(menuPanel, { attributes: true, attributeFilter: ["class"] });
   }
 
+  // Tapping About (or Contact) from down near the footer could land a
+  // little off — the phone's address bar tends to reappear as you scroll
+  // up out of the footer, shrinking the viewport mid-scroll after the
+  // browser already computed where "aligned to the top" meant on the
+  // taller, toolbar-hidden viewport it started from. A corrective snap
+  // once the scroll has had time to settle fixes the drift without
+  // needing to detect the toolbar change directly.
+  function navigateToTab(link) {
+    const targetEl = $("#" + link.dataset.tab);
+    if (!targetEl) return;
+    targetEl.scrollIntoView({ behavior: "smooth" });
+    clearTimeout(navigateToTab._settle);
+    navigateToTab._settle = setTimeout(() => {
+      const top = targetEl.getBoundingClientRect().top;
+      if (Math.abs(top) > 2) window.scrollBy(0, top);
+    }, 650);
+  }
+
   // a tap-feel cue — this is the one spot on the site styled like a native
   // app's tab bar, so it's the one spot that gets a native-style haptic tick,
   // a ring that bursts outward from the tap, and the icon itself popping with
   // a little spring overshoot instead of just swapping color
-  tabLinks.forEach((l) => l.addEventListener("click", () => {
+  let justScrubbed = false;
+  function tapFeedback(l) {
     haptic();
     const ripple = document.createElement("span");
     ripple.className = "tab-ripple";
@@ -732,7 +788,53 @@ if (tabbar) {
       syncTabbar();
       tapTimer = setTimeout(() => { justTapped = false; syncTabbar(); }, 1200);
     }, 550);
+  }
+  tabLinks.forEach((l) => l.addEventListener("click", (e) => {
+    // a drag that just finished already navigated and gave its own feedback —
+    // the synthetic click a touch gesture fires afterward would otherwise
+    // double up both
+    if (justScrubbed) { e.preventDefault(); justScrubbed = false; return; }
+    e.preventDefault();
+    tapFeedback(l);
+    navigateToTab(l);
   }));
+
+  // ---------------- swipe-to-scrub: drag across the bar instead of tapping ----------------
+  // a real native-control gesture, not just a prettier animation — the finger
+  // scrubs live through sections with a tick at each one, snapping to wherever
+  // it's released instead of needing a separate tap per section.
+  let scrubStartX = null, scrubActive = false, scrubLastTab = null;
+  tabbar.addEventListener("touchstart", (e) => {
+    scrubStartX = e.touches[0].clientX;
+    scrubActive = false;
+  }, { passive: true });
+  tabbar.addEventListener("touchmove", (e) => {
+    const dx = e.touches[0].clientX - scrubStartX;
+    if (!scrubActive && Math.abs(dx) > 8) scrubActive = true;
+    if (!scrubActive) return;
+    e.preventDefault();
+    const x = e.touches[0].clientX;
+    let closest = null, closestDist = Infinity;
+    tabLinks.forEach((l) => {
+      const r = l.getBoundingClientRect();
+      const d = Math.abs(x - (r.left + r.width / 2));
+      if (d < closestDist) { closestDist = d; closest = l; }
+    });
+    if (closest && closest !== scrubLastTab) {
+      scrubLastTab = closest;
+      haptic(3);
+      tabLinks.forEach((l) => l.classList.toggle("active", l === closest));
+      moveIndicator(closest);
+    }
+  }, { passive: false });
+  tabbar.addEventListener("touchend", () => {
+    if (scrubActive && scrubLastTab) {
+      justScrubbed = true;
+      tapFeedback(scrubLastTab);
+      navigateToTab(scrubLastTab);
+    }
+    scrubActive = false; scrubLastTab = null;
+  }, { passive: true });
 }
 
 // magnetic pull on the social pills — same S5 concept from the social-links demo
